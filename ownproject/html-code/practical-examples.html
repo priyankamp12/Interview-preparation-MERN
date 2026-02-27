@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practical HTML Examples - 4+ Years Experience</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>💻 Practical HTML Examples</h1>
+        <p>Real-world implementations and best practices</p>
+    </header>
+
+    <nav class="question-nav">
+        <a href="#forms">Advanced Forms</a>
+        <a href="#media">Media Handling</a>
+        <a href="#layout">Modern Layout</a>
+        <a href="#integration">API Integration</a>
+    </nav>
+
+    <main>
+        <section id="forms">
+            <h2>📝 Advanced Form Examples</h2>
+            
+            <div class="question">
+                <h3>Q1: Multi-step form with validation</h3>
+                <div class="answer">
+                    <pre><code>&lt;form id="multiStepForm" novalidate&gt;
+    &lt;!-- Step 1: Personal Information --&gt;
+    &lt;div class="form-step active" data-step="1"&gt;
+        &lt;h2&gt;Personal Information&lt;/h2&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="fullName"&gt;Full Name *&lt;/label&gt;
+            &lt;input type="text" 
+                   id="fullName" 
+                   name="fullName" 
+                   required
+                   minlength="2"
+                   pattern="[A-Za-z\s]+"
+                   title="Please enter your full name"&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="email"&gt;Email Address *&lt;/label&gt;
+            &lt;input type="email" 
+                   id="email" 
+                   name="email" 
+                   required
+                   aria-describedby="emailHelp"&gt;
+            &lt;small id="emailHelp"&gt;We'll never share your email&lt;/small&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="phone"&gt;Phone Number&lt;/label&gt;
+            &lt;input type="tel" 
+                   id="phone" 
+                   name="phone" 
+                   pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+                   placeholder="123-456-7890"&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;button type="button" class="next-btn"&gt;Next Step&lt;/button&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Step 2: Address Information --&gt;
+    &lt;div class="form-step" data-step="2"&gt;
+        &lt;h2&gt;Address Information&lt;/h2&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="street"&gt;Street Address *&lt;/label&gt;
+            &lt;input type="text" id="street" name="street" required&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-row"&gt;
+            &lt;div class="form-group"&gt;
+                &lt;label for="city"&gt;City *&lt;/label&gt;
+                &lt;input type="text" id="city" name="city" required&gt;
+                &lt;span class="error-message"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="form-group"&gt;
+                &lt;label for="state"&gt;State *&lt;/label&gt;
+                &lt;select id="state" name="state" required&gt;
+                    &lt;option value=""&gt;Select State&lt;/option&gt;
+                    &lt;option value="CA"&gt;California&lt;/option&gt;
+                    &lt;option value="NY"&gt;New York&lt;/option&gt;
+                    &lt;option value="TX"&gt;Texas&lt;/option&gt;
+                &lt;/select&gt;
+                &lt;span class="error-message"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="form-group"&gt;
+                &lt;label for="zipCode"&gt;ZIP Code *&lt;/label&gt;
+                &lt;input type="text" 
+                       id="zipCode" 
+                       name="zipCode" 
+                       pattern="[0-9]{5}"
+                       maxlength="5"
+                       required&gt;
+                &lt;span class="error-message"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-navigation"&gt;
+            &lt;button type="button" class="prev-btn"&gt;Previous&lt;/button&gt;
+            &lt;button type="button" class="next-btn"&gt;Next Step&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Step 3: Account Setup --&gt;
+    &lt;div class="form-step" data-step="3"&gt;
+        &lt;h2&gt;Account Setup&lt;/h2&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="username"&gt;Username *&lt;/label&gt;
+            &lt;input type="text" 
+                   id="username" 
+                   name="username" 
+                   required
+                   minlength="3"
+                   pattern="[a-zA-Z0-9_]+"
+                   title="Username can only contain letters, numbers, and underscores"&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="password"&gt;Password *&lt;/label&gt;
+            &lt;input type="password" 
+                   id="password" 
+                   name="password" 
+                   required
+                   minlength="8"
+                   pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                   title="Password must contain at least 8 characters, including uppercase, lowercase, and numbers"&gt;
+            &lt;div class="password-strength"&gt;
+                &lt;div class="strength-bar"&gt;&lt;/div&gt;
+                &lt;span class="strength-text"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="confirmPassword"&gt;Confirm Password *&lt;/label&gt;
+            &lt;input type="password" 
+                   id="confirmPassword" 
+                   name="confirmPassword" 
+                   required&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label&gt;
+                &lt;input type="checkbox" id="terms" name="terms" required&gt;
+                I agree to the &lt;a href="/terms" target="_blank"&gt;Terms and Conditions&lt;/a&gt;
+            &lt;/label&gt;
+            &lt;span class="error-message"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-navigation"&gt;
+            &lt;button type="button" class="prev-btn"&gt;Previous&lt;/button&gt;
+            &lt;button type="submit"&gt;Create Account&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Progress Indicator --&gt;
+    &lt;div class="progress-indicator"&gt;
+        &lt;div class="step active" data-step="1"&gt;
+            &lt;span class="step-number"&gt;1&lt;/span&gt;
+            &lt;span class="step-title"&gt;Personal Info&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="step" data-step="2"&gt;
+            &lt;span class="step-number"&gt;2&lt;/span&gt;
+            &lt;span class="step-title"&gt;Address&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="step" data-step="3"&gt;
+            &lt;span class="step-number"&gt;3&lt;/span&gt;
+            &lt;span class="step-title"&gt;Account&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q2: Dynamic form with conditional fields</h3>
+                <div class="answer">
+                    <pre><code>&lt;form id="dynamicForm"&gt;
+    &lt;div class="form-group"&gt;
+        &lt;label for="userType"&gt;User Type *&lt;/label&gt;
+        &lt;select id="userType" name="userType" required&gt;
+            &lt;option value=""&gt;Select user type&lt;/option&gt;
+            &lt;option value="student"&gt;Student&lt;/option&gt;
+            &lt;option value="teacher"&gt;Teacher&lt;/option&gt;
+            &lt;option value="parent"&gt;Parent&lt;/option&gt;
+        &lt;/select&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Student Fields --&gt;
+    &lt;div id="studentFields" class="conditional-fields" style="display: none;"&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="grade"&gt;Grade Level *&lt;/label&gt;
+            &lt;select id="grade" name="grade"&gt;
+                &lt;option value="9"&gt;9th Grade&lt;/option&gt;
+                &lt;option value="10"&gt;10th Grade&lt;/option&gt;
+                &lt;option value="11"&gt;11th Grade&lt;/option&gt;
+                &lt;option value="12"&gt;12th Grade&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="studentId"&gt;Student ID *&lt;/label&gt;
+            &lt;input type="text" id="studentId" name="studentId" required&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Teacher Fields --&gt;
+    &lt;div id="teacherFields" class="conditional-fields" style="display: none;"&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="subject"&gt;Subject *&lt;/label&gt;
+            &lt;input type="text" id="subject" name="subject" required&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="roomNumber"&gt;Room Number *&lt;/label&gt;
+            &lt;input type="text" id="roomNumber" name="roomNumber" required&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label&gt;
+                &lt;input type="checkbox" id="departmentHead" name="departmentHead"&gt;
+                Department Head
+            &lt;/label&gt;
+        &lt;/div&gt;
+        
+        &lt;div id="departmentFields" class="conditional-fields" style="display: none;"&gt;
+            &lt;div class="form-group"&gt;
+                &lt;label for="department"&gt;Department *&lt;/label&gt;
+                &lt;select id="department" name="department"&gt;
+                    &lt;option value="math"&gt;Mathematics&lt;/option&gt;
+                    &lt;option value="science"&gt;Science&lt;/option&gt;
+                    &lt;option value="english"&gt;English&lt;/option&gt;
+                    &lt;option value="history"&gt;History&lt;/option&gt;
+                &lt;/select&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Parent Fields --&gt;
+    &lt;div id="parentFields" class="conditional-fields" style="display: none;"&gt;
+        &lt;div class="form-group"&gt;
+            &lt;label for="relationship"&gt;Relationship to Student *&lt;/label&gt;
+            &lt;select id="relationship" name="relationship"&gt;
+                &lt;option value="mother"&gt;Mother&lt;/option&gt;
+                &lt;option value="father"&gt;Father&lt;/option&gt;
+                &lt;option value="guardian"&gt;Guardian&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="form-group"&gt;
+            &lt;label for="studentNames"&gt;Student Names *&lt;/label&gt;
+            &lt;textarea id="studentNames" name="studentNames" rows="3" required&gt;&lt;/textarea&gt;
+            &lt;small&gt;Enter each student name on a new line&lt;/small&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Common Fields --&gt;
+    &lt;div class="form-group"&gt;
+        &lt;label for="email"&gt;Email Address *&lt;/label&gt;
+        &lt;input type="email" id="email" name="email" required&gt;
+    &lt;/div&gt;
+    
+    &lt;div class="form-group"&gt;
+        &lt;label for="phone"&gt;Phone Number *&lt;/label&gt;
+        &lt;input type="tel" id="phone" name="phone" required&gt;
+    &lt;/div&gt;
+    
+    &lt;button type="submit"&gt;Submit Registration&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="media">
+            <h2>🎬 Media Handling Examples</h2>
+            
+            <div class="question">
+                <h3>Q3: Responsive image gallery with lazy loading</h3>
+                <div class="answer">
+                    <pre><code>&lt;div class="image-gallery"&gt;
+    &lt;div class="gallery-grid"&gt;
+        &lt;figure class="gallery-item"&gt;
+            &lt;img data-src="https://picsum.photos/seed/gallery1/800/600.jpg" 
+                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3C/svg%3E"
+                 alt="Gallery Image 1"
+                 loading="lazy"
+                 class="lazy-image"&gt;
+            &lt;noscript&gt;
+                &lt;img src="https://picsum.photos/seed/gallery1/800/600.jpg" 
+                     alt="Gallery Image 1"&gt;
+            &lt;/noscript&gt;
+            &lt;figcaption&gt;
+                &lt;h3&gt;Beautiful Landscape&lt;/h3&gt;
+                &lt;p&gt;Stunning mountain view at sunset&lt;/p&gt;
+                &lt;div class="image-meta"&gt;
+                    &lt;span class="date"&gt;Dec 15, 2023&lt;/span&gt;
+                    &lt;span class="views"&gt;1.2k views&lt;/span&gt;
+                &lt;/div&gt;
+            &lt;/figcaption&gt;
+        &lt;/figure&gt;
+        
+        &lt;figure class="gallery-item"&gt;
+            &lt;img data-src="https://picsum.photos/seed/gallery2/800/600.jpg" 
+                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3C/svg%3E"
+                 alt="Gallery Image 2"
+                 loading="lazy"
+                 class="lazy-image"&gt;
+            &lt;noscript&gt;
+                &lt;img src="https://picsum.photos/seed/gallery2/800/600.jpg" 
+                     alt="Gallery Image 2"&gt;
+            &lt;/noscript&gt;
+            &lt;figcaption&gt;
+                &lt;h3&gt;Urban Architecture&lt;/h3&gt;
+                &lt;p&gt;Modern city skyline reflection&lt;/p&gt;
+                &lt;div class="image-meta"&gt;
+                    &lt;span class="date"&gt;Dec 14, 2023&lt;/span&gt;
+                    &lt;span class="views"&gt;856 views&lt;/span&gt;
+                &lt;/div&gt;
+            &lt;/figcaption&gt;
+        &lt;/figure&gt;
+        
+        &lt;!-- More gallery items... --&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Load More Button --&gt;
+    &lt;div class="load-more-container"&gt;
+        &lt;button id="loadMoreBtn" class="load-more-btn"&gt;
+            &lt;span class="btn-text"&gt;Load More Images&lt;/span&gt;
+            &lt;span class="loading-spinner" style="display: none;"&gt;&lt;/span&gt;
+        &lt;/button&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Image Lightbox --&gt;
+    &lt;div id="lightbox" class="lightbox" style="display: none;" role="dialog" aria-modal="true"&gt;
+        &lt;div class="lightbox-content"&gt;
+            &lt;button class="lightbox-close" aria-label="Close lightbox"&gt;&times;&lt;/button&gt;
+            &lt;img id="lightbox-image" src="" alt=""&gt;
+            &lt;div class="lightbox-caption"&gt;
+                &lt;h3 id="lightbox-title"&gt;&lt;/h3&gt;
+                &lt;p id="lightbox-description"&gt;&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;button class="lightbox-prev" aria-label="Previous image"&gt;‹&lt;/button&gt;
+            &lt;button class="lightbox-next" aria-label="Next image"&gt;›&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q4: Video player with custom controls</h3>
+                <div class="answer">
+                    <pre><code>&lt;div class="video-container"&gt;
+    &lt;video id="customVideo" 
+           poster="video-poster.jpg"
+           preload="metadata"
+           crossorigin="anonymous"&gt;
+        &lt;source src="video.mp4" type="video/mp4"&gt;
+        &lt;source src="video.webm" type="video/webm"&gt;
+        &lt;track kind="subtitles" 
+               src="subtitles-en.vtt" 
+               srclang="en" 
+               label="English"&gt;
+        &lt;track kind="subtitles" 
+               src="subtitles-es.vtt" 
+               srclang="es" 
+               label="Spanish"&gt;
+        Your browser does not support the video tag.
+    &lt;/video&gt;
+    
+    &lt;!-- Custom Controls --&gt;
+    &lt;div class="video-controls"&gt;
+        &lt;button class="play-pause-btn" aria-label="Play/Pause"&gt;
+            &lt;span class="play-icon"&gt;▶&lt;/span&gt;
+            &lt;span class="pause-icon"&gt;❚❚&lt;/span&gt;
+        &lt;/button&gt;
+        
+        &lt;div class="progress-container"&gt;
+            &lt;div class="progress-bar"&gt;
+                &lt;div class="progress-filled"&gt;&lt;/div&gt;
+                &lt;div class="progress-buffered"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;input type="range" 
+                   class="progress-slider" 
+                   min="0" 
+                   max="100" 
+                   value="0" 
+                   step="0.1"
+                   aria-label="Video progress"&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="time-display"&gt;
+            &lt;span class="current-time"&gt;0:00&lt;/span&gt;
+            &lt;span&gt; / &lt;/span&gt;
+            &lt;span class="duration"&gt;0:00&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="volume-controls"&gt;
+            &lt;button class="volume-btn" aria-label="Mute/Unmute"&gt;
+                &lt;span class="volume-high"&gt;🔊&lt;/span&gt;
+                &lt;span class="volume-medium"&gt;🔉&lt;/span&gt;
+                &lt;span class="volume-low"&gt;🔈&lt;/span&gt;
+                &lt;span class="volume-muted"&gt;🔇&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;input type="range" 
+                   class="volume-slider" 
+                   min="0" 
+                   max="1" 
+                   value="1" 
+                   step="0.1"
+                   aria-label="Volume control"&gt;
+        &lt;/div&gt;
+        
+        &lt;button class="captions-btn" aria-label="Toggle captions"&gt;
+            CC
+        &lt;/button&gt;
+        
+        &lt;button class="speed-btn" aria-label="Playback speed"&gt;
+            1x
+        &lt;/button&gt;
+        
+        &lt;button class="pip-btn" aria-label="Picture in picture"&gt;
+            PiP
+        &lt;/button&gt;
+        
+        &lt;button class="fullscreen-btn" aria-label="Toggle fullscreen"&gt;
+            &lt;span class="enter-fullscreen"&gt;⛶&lt;/span&gt;
+            &lt;span class="exit-fullscreen"&gt;⛶&lt;/span&gt;
+        &lt;/button&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Settings Menu --&gt;
+    &lt;div class="video-settings" style="display: none;"&gt;
+        &lt;div class="settings-content"&gt;
+            &lt;div class="setting-group"&gt;
+                &lt;h4&gt;Playback Speed&lt;/h4&gt;
+                &lt;div class="speed-options"&gt;
+                    &lt;button data-speed="0.5"&gt;0.5x&lt;/button&gt;
+                    &lt;button data-speed="0.75"&gt;0.75x&lt;/button&gt;
+                    &lt;button data-speed="1" class="active"&gt;1x&lt;/button&gt;
+                    &lt;button data-speed="1.25"&gt;1.25x&lt;/button&gt;
+                    &lt;button data-speed="1.5"&gt;1.5x&lt;/button&gt;
+                    &lt;button data-speed="2"&gt;2x&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="setting-group"&gt;
+                &lt;h4&gt;Quality&lt;/h4&gt;
+                &lt;div class="quality-options"&gt;
+                    &lt;button data-quality="auto" class="active"&gt;Auto&lt;/button&gt;
+                    &lt;button data-quality="1080p"&gt;1080p&lt;/button&gt;
+                    &lt;button data-quality="720p"&gt;720p&lt;/button&gt;
+                    &lt;button data-quality="480p"&gt;480p&lt;/button&gt;
+                    &lt;button data-quality="360p"&gt;360p&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="setting-group"&gt;
+                &lt;h4&gt;Subtitles&lt;/h4&gt;
+                &lt;div class="subtitle-options"&gt;
+                    &lt;button data-subtitle="off" class="active"&gt;Off&lt;/button&gt;
+                    &lt;button data-subtitle="en"&gt;English&lt;/button&gt;
+                    &lt;button data-subtitle="es"&gt;Spanish&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="layout">
+            <h2>🏗️ Modern Layout Examples</h2>
+            
+            <div class="question">
+                <h3>Q5: Responsive dashboard layout</h3>
+                <div class="answer">
+                    <pre><code>&lt;div class="dashboard-layout"&gt;
+    &lt;header class="dashboard-header"&gt;
+        &lt;div class="header-left"&gt;
+            &lt;button class="menu-toggle" aria-label="Toggle sidebar"&gt;
+                &lt;span&gt;☰&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;h1 class="app-title"&gt;Dashboard&lt;/h1&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="header-center"&gt;
+            &lt;div class="search-container"&gt;
+                &lt;input type="search" 
+                       placeholder="Search..." 
+                       aria-label="Search dashboard"&gt;
+                &lt;button type="button" aria-label="Search"&gt;🔍&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="header-right"&gt;
+            &lt;button class="notification-btn" aria-label="Notifications"&gt;
+                &lt;span&gt;🔔&lt;/span&gt;
+                &lt;span class="notification-badge"&gt;3&lt;/span&gt;
+            &lt;/button&gt;
+            
+            &lt;div class="user-menu"&gt;
+                &lt;button class="user-avatar" aria-label="User menu"&gt;
+                    &lt;img src="user-avatar.jpg" alt="User avatar"&gt;
+                &lt;/button&gt;
+                &lt;div class="user-dropdown"&gt;
+                    &lt;a href="/profile"&gt;Profile&lt;/a&gt;
+                    &lt;a href="/settings"&gt;Settings&lt;/a&gt;
+                    &lt;hr&gt;
+                    &lt;a href="/logout"&gt;Logout&lt;/a&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/header&gt;
+    
+    &lt;div class="dashboard-body"&gt;
+        &lt;aside class="dashboard-sidebar"&gt;
+            &lt;nav class="sidebar-nav"&gt;
+                &lt;ul class="nav-list"&gt;
+                    &lt;li&gt;
+                        &lt;a href="/dashboard" class="nav-link active"&gt;
+                            &lt;span class="nav-icon"&gt;📊&lt;/span&gt;
+                            &lt;span class="nav-text"&gt;Overview&lt;/span&gt;
+                        &lt;/a&gt;
+                    &lt;/li&gt;
+                    &lt;li&gt;
+                        &lt;a href="/analytics" class="nav-link"&gt;
+                            &lt;span class="nav-icon"&gt;📈&lt;/span&gt;
+                            &lt;span class="nav-text"&gt;Analytics&lt;/span&gt;
+                        &lt;/a&gt;
+                    &lt;/li&gt;
+                    &lt;li&gt;
+                        &lt;a href="/users" class="nav-link"&gt;
+                            &lt;span class="nav-icon"&gt;👥&lt;/span&gt;
+                            &lt;span class="nav-text"&gt;Users&lt;/span&gt;
+                        &lt;/a&gt;
+                    &lt;/li&gt;
+                    &lt;li&gt;
+                        &lt;a href="/products" class="nav-link"&gt;
+                            &lt;span class="nav-icon"&gt;📦&lt;/span&gt;
+                            &lt;span class="nav-text"&gt;Products&lt;/span&gt;
+                        &lt;/a&gt;
+                    &lt;/li&gt;
+                    &lt;li&gt;
+                        &lt;a href="/orders" class="nav-link"&gt;
+                            &lt;span class="nav-icon"&gt;🛒&lt;/span&gt;
+                            &lt;span class="nav-text"&gt;Orders&lt;/span&gt;
+                        &lt;/a&gt;
+                    &lt;/li&gt;
+                &lt;/ul&gt;
+            &lt;/nav&gt;
+        &lt;/aside&gt;
+        
+        &lt;main class="dashboard-content"&gt;
+            &lt;div class="content-header"&gt;
+                &lt;h2&gt;Dashboard Overview&lt;/h2&gt;
+                &lt;div class="content-actions"&gt;
+                    &lt;button class="btn btn-primary"&gt;Add New&lt;/button&gt;
+                    &lt;button class="btn btn-secondary"&gt;Export&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="dashboard-grid"&gt;
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-header"&gt;
+                        &lt;h3&gt;Total Revenue&lt;/h3&gt;
+                        &lt;span class="stat-icon"&gt;💰&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="stat-value"&gt;$45,231&lt;/div&gt;
+                    &lt;div class="stat-change positive"&gt;+12.5% from last month&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-header"&gt;
+                        &lt;h3&gt;Active Users&lt;/h3&gt;
+                        &lt;span class="stat-icon"&gt;👤&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="stat-value"&gt;1,234&lt;/div&gt;
+                    &lt;div class="stat-change positive"&gt;+8.2% from last month&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-header"&gt;
+                        &lt;h3&gt;Conversion Rate&lt;/h3&gt;
+                        &lt;span class="stat-icon"&gt;📊&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="stat-value"&gt;3.45%&lt;/div&gt;
+                    &lt;div class="stat-change negative"&gt;-2.1% from last month&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="stat-card"&gt;
+                    &lt;div class="stat-header"&gt;
+                        &lt;h3&gt;Avg. Order Value&lt;/h3&gt;
+                        &lt;span class="stat-icon"&gt;🛍️&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="stat-value"&gt;$87.50&lt;/div&gt;
+                    &lt;div class="stat-change positive"&gt;+5.7% from last month&lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="dashboard-charts"&gt;
+                &lt;div class="chart-container"&gt;
+                    &lt;h3&gt;Revenue Trend&lt;/h3&gt;
+                    &lt;canvas id="revenueChart"&gt;&lt;/canvas&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="chart-container"&gt;
+                    &lt;h3&gt;User Activity&lt;/h3&gt;
+                    &lt;canvas id="activityChart"&gt;&lt;/canvas&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="data-table-container"&gt;
+                &lt;h3&gt;Recent Orders&lt;/h3&gt;
+                &lt;table class="data-table"&gt;
+                    &lt;thead&gt;
+                        &lt;tr&gt;
+                            &lt;th&gt;Order ID&lt;/th&gt;
+                            &lt;th&gt;Customer&lt;/th&gt;
+                            &lt;th&gt;Product&lt;/th&gt;
+                            &lt;th&gt;Amount&lt;/th&gt;
+                            &lt;th&gt;Status&lt;/th&gt;
+                            &lt;th&gt;Actions&lt;/th&gt;
+                        &lt;/tr&gt;
+                    &lt;/thead&gt;
+                    &lt;tbody&gt;
+                        &lt;tr&gt;
+                            &lt;td&gt;#12345&lt;/td&gt;
+                            &lt;td&gt;John Doe&lt;/td&gt;
+                            &lt;td&gt;Premium Widget&lt;/td&gt;
+                            &lt;td&gt;$299.99&lt;/td&gt;
+                            &lt;td&gt;&lt;span class="status-badge status-completed"&gt;Completed&lt;/span&gt;&lt;/td&gt;
+                            &lt;td&gt;
+                                &lt;button class="btn btn-sm"&gt;View&lt;/button&gt;
+                            &lt;/td&gt;
+                        &lt;/tr&gt;
+                        &lt;!-- More table rows... --&gt;
+                    &lt;/tbody&gt;
+                &lt;/table&gt;
+            &lt;/div&gt;
+        &lt;/main&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="integration">
+            <h2>🔌 API Integration Examples</h2>
+            
+            <div class="question">
+                <h3>Q6: Real-time data dashboard with WebSocket</h3>
+                <div class="answer">
+                    <pre><code>&lt;div class="realtime-dashboard"&gt;
+    &lt;header class="dashboard-header"&gt;
+        &lt;h1&gt;Real-Time Analytics&lt;/h1&gt;
+        &lt;div class="connection-status"&gt;
+            &lt;span id="statusIndicator" class="status-indicator"&gt;&lt;/span&gt;
+            &lt;span id="statusText"&gt;Connecting...&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/header&gt;
+    
+    &lt;main class="dashboard-content"&gt;
+        &lt;section class="metrics-section"&gt;
+            &lt;h2&gt;Live Metrics&lt;/h2&gt;
+            &lt;div class="metrics-grid"&gt;
+                &lt;div class="metric-card"&gt;
+                    &lt;h3&gt;Active Users&lt;/h3&gt;
+                    &lt;div class="metric-value" id="activeUsers"&gt;0&lt;/div&gt;
+                    &lt;div class="metric-change" id="usersChange"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="metric-card"&gt;
+                    &lt;h3&gt;Page Views&lt;/h3&gt;
+                    &lt;div class="metric-value" id="pageViews"&gt;0&lt;/div&gt;
+                    &lt;div class="metric-change" id="viewsChange"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="metric-card"&gt;
+                    &lt;h3&gt;Server Load&lt;/h3&gt;
+                    &lt;div class="metric-value" id="serverLoad"&gt;0%&lt;/div&gt;
+                    &lt;div class="metric-change" id="loadChange"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                
+                &lt;div class="metric-card"&gt;
+                    &lt;h3&gt;Response Time&lt;/h3&gt;
+                    &lt;div class="metric-value" id="responseTime"&gt;0ms&lt;/div&gt;
+                    &lt;div class="metric-change" id="timeChange"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+        
+        &lt;section class="activity-section"&gt;
+            &lt;h2&gt;Live Activity Feed&lt;/h2&gt;
+            &lt;div class="activity-feed" id="activityFeed"&gt;
+                &lt;div class="activity-item"&gt;
+                    &lt;span class="activity-time"&gt;12:34:56&lt;/span&gt;
+                    &lt;span class="activity-type"&gt;User Login&lt;/span&gt;
+                    &lt;span class="activity-details"&gt;User john@example.com logged in&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;!-- More activity items... --&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+        
+        &lt;section class="chart-section"&gt;
+            &lt;h2&gt;Real-Time Charts&lt;/h2&gt;
+            &lt;div class="chart-container"&gt;
+                &lt;canvas id="realtimeChart"&gt;&lt;/canvas&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+        
+        &lt;section class="alerts-section"&gt;
+            &lt;h2&gt;System Alerts&lt;/h2&gt;
+            &lt;div class="alerts-container" id="alertsContainer"&gt;
+                &lt;div class="alert alert-info"&gt;
+                    &lt;span class="alert-time"&gt;12:30:00&lt;/span&gt;
+                    &lt;span class="alert-message"&gt;System backup completed successfully&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;!-- More alerts... --&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;!-- WebSocket Connection Status Modal --&gt;
+    &lt;div id="connectionModal" class="modal" style="display: none;"&gt;
+        &lt;div class="modal-content"&gt;
+            &lt;h3&gt;Connection Lost&lt;/h3&gt;
+            &lt;p&gt;Lost connection to real-time server. Attempting to reconnect...&lt;/p&gt;
+            &lt;div class="reconnect-progress"&gt;
+                &lt;div class="progress-bar"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;button id="manualReconnect" class="btn btn-primary"&gt;Reconnect Now&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// WebSocket connection and real-time updates
+class RealtimeDashboard {
+    constructor() {
+        this.ws = null;
+        this.reconnectAttempts = 0;
+        this.maxReconnectAttempts = 5;
+        this.reconnectDelay = 1000;
+        this.metrics = {
+            activeUsers: 0,
+            pageViews: 0,
+            serverLoad: 0,
+            responseTime: 0
+        };
+        this.chartData = [];
+        this.maxDataPoints = 50;
+        
+        this.init();
+    }
+    
+    init() {
+        this.connectWebSocket();
+        this.setupEventListeners();
+        this.startMetricsCollection();
+    }
+    
+    connectWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws/dashboard`;
+        
+        try {
+            this.ws = new WebSocket(wsUrl);
+            this.setupWebSocketEvents();
+        } catch (error) {
+            console.error('WebSocket connection failed:', error);
+            this.handleConnectionError();
+        }
+    }
+    
+    setupWebSocketEvents() {
+        this.ws.onopen = () => {
+            console.log('WebSocket connected');
+            this.updateConnectionStatus('connected');
+            this.reconnectAttempts = 0;
+            
+            // Request initial data
+            this.ws.send(JSON.stringify({
+                type: 'subscribe',
+                channels: ['metrics', 'activity', 'alerts']
+            }));
+        };
+        
+        this.ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            this.handleWebSocketMessage(data);
+        };
+        
+        this.ws.onclose = () => {
+            console.log('WebSocket disconnected');
+            this.updateConnectionStatus('disconnected');
+            this.attemptReconnect();
+        };
+        
+        this.ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            this.handleConnectionError();
+        };
+    }
+    
+    handleWebSocketMessage(data) {
+        switch (data.type) {
+            case 'metrics':
+                this.updateMetrics(data.payload);
+                break;
+            case 'activity':
+                this.addActivityItem(data.payload);
+                break;
+            case 'alert':
+                this.addAlert(data.payload);
+                break;
+            case 'chart_data':
+                this.updateChart(data.payload);
+                break;
+        }
+    }
+    
+    updateMetrics(metrics) {
+        Object.keys(metrics).forEach(key => {
+            const oldValue = this.metrics[key];
+            const newValue = metrics[key];
+            const change = newValue - oldValue;
+            
+            this.metrics[key] = newValue;
+            
+            // Update UI
+            const element = document.getElementById(key);
+            if (element) {
+                element.textContent = this.formatMetricValue(key, newValue);
+                
+                // Update change indicator
+                const changeElement = document.getElementById(key + 'Change');
+                if (changeElement) {
+                    changeElement.textContent = this.formatChange(change);
+                    changeElement.className = `metric-change ${change >= 0 ? 'positive' : 'negative'}`;
+                }
+            }
+        });
+    }
+    
+    addActivityItem(activity) {
+        const feed = document.getElementById('activityFeed');
+        const item = document.createElement('div');
+        item.className = 'activity-item';
+        item.innerHTML = `
+            &lt;span class="activity-time"&gt;${new Date().toLocaleTimeString()}&lt;/span&gt;
+            &lt;span class="activity-type"&gt;${activity.type}&lt;/span&gt;
+            &lt;span class="activity-details"&gt;${activity.message}&lt;/span&gt;
+        `;
+        
+        feed.insertBefore(item, feed.firstChild);
+        
+        // Keep only last 50 items
+        while (feed.children.length > 50) {
+            feed.removeChild(feed.lastChild);
+        }
+    }
+    
+    addAlert(alert) {
+        const container = document.getElementById('alertsContainer');
+        const alertElement = document.createElement('div');
+        alertElement.className = `alert alert-${alert.level}`;
+        alertElement.innerHTML = `
+            &lt;span class="alert-time"&gt;${new Date().toLocaleTimeString()}&lt;/span&gt;
+            &lt;span class="alert-message"&gt;${alert.message}&lt;/span&gt;
+        `;
+        
+        container.insertBefore(alertElement, container.firstChild);
+        
+        // Keep only last 10 alerts
+        while (container.children.length > 10) {
+            container.removeChild(container.lastChild);
+        }
+    }
+    
+    updateChart(dataPoint) {
+        this.chartData.push(dataPoint);
+        if (this.chartData.length > this.maxDataPoints) {
+            this.chartData.shift();
+        }
+        
+        // Update chart visualization
+        this.renderChart();
+    }
+    
+    formatMetricValue(key, value) {
+        switch (key) {
+            case 'serverLoad':
+                return `${value}%`;
+            case 'responseTime':
+                return `${value}ms`;
+            default:
+                return value.toLocaleString();
+        }
+    }
+    
+    formatChange(change) {
+        const sign = change >= 0 ? '+' : '';
+        return `${sign}${change}`;
+    }
+    
+    updateConnectionStatus(status) {
+        const indicator = document.getElementById('statusIndicator');
+        const text = document.getElementById('statusText');
+        
+        indicator.className = `status-indicator status-${status}`;
+        
+        switch (status) {
+            case 'connected':
+                text.textContent = 'Connected';
+                break;
+            case 'connecting':
+                text.textContent = 'Connecting...';
+                break;
+            case 'disconnected':
+                text.textContent = 'Disconnected';
+                break;
+        }
+    }
+    
+    attemptReconnect() {
+        if (this.reconnectAttempts < this.maxReconnectAttempts) {
+            this.reconnectAttempts++;
+            this.updateConnectionStatus('connecting');
+            
+            setTimeout(() => {
+                this.connectWebSocket();
+            }, this.reconnectDelay * this.reconnectAttempts);
+        } else {
+            this.showConnectionModal();
+        }
+    }
+    
+    showConnectionModal() {
+        document.getElementById('connectionModal').style.display = 'block';
+    }
+    
+    setupEventListeners() {
+        document.getElementById('manualReconnect').addEventListener('click', () => {
+            this.reconnectAttempts = 0;
+            document.getElementById('connectionModal').style.display = 'none';
+            this.connectWebSocket();
+        });
+    }
+    
+    startMetricsCollection() {
+        // Collect metrics every 5 seconds
+        setInterval(() => {
+            if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                this.ws.send(JSON.stringify({
+                    type: 'get_metrics'
+                }));
+            }
+        }, 5000);
+    }
+    
+    renderChart() {
+        // Chart rendering implementation
+        const canvas = document.getElementById('realtimeChart');
+        const ctx = canvas.getContext('2d');
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw chart based on this.chartData
+        // Implementation depends on charting library
+    }
+}
+
+// Initialize dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    new RealtimeDashboard();
+});
+&lt;/script&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

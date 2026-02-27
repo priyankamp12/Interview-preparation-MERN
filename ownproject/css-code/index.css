@@ -1,0 +1,16 @@
+.parent {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  background: rgb(14, 197, 45);
+}
+
+.child {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  left: 50px;
+  width: 50px;
+  height: 50px;
+  background: red;
+}

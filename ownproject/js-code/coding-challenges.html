@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Coding Challenges - 4+ Years Experience</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>💻 JavaScript Coding Challenges</h1>
+        <p>Hands-on coding problems for 4+ years experience</p>
+    </header>
+
+    <nav class="question-nav">
+        <a href="#algorithms">Algorithms</a>
+        <a href="#data-structures">Data Structures</a>
+        <a href="#system-design">System Design</a>
+        <a href="#optimization">Optimization</a>
+        <a href="#debugging">Debugging</a>
+    </nav>
+
+    <main>
+        <section id="algorithms">
+            <h2>🧮 Algorithm Challenges</h2>
+            
+            <div class="question">
+                <h3>Q1: Implement LRU Cache with O(1) operations</h3>
+                <div class="answer">
+                    <pre><code>class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.cache = new Map();
+    }
+    
+    get(key) {
+        if (!this.cache.has(key)) {
+            return -1;
+        }
+        
+        // Move to end (most recently used)
+        const value = this.cache.get(key);
+        this.cache.delete(key);
+        this.cache.set(key, value);
+        
+        return value;
+    }
+    
+    put(key, value) {
+        if (this.cache.has(key)) {
+            // Update existing key
+            this.cache.delete(key);
+        } else if (this.cache.size >= this.capacity) {
+            // Remove least recently used (first item)
+            const firstKey = this.cache.keys().next().value;
+            this.cache.delete(firstKey);
+        }
+        
+        this.cache.set(key, value);
+    }
+}
+
+// Alternative implementation with Doubly Linked List
+class Node {
+    constructor(key, value) {
+        this.key = key;
+        this.value = value;
+        this.prev = null;
+        this.next = null;
+    }
+}
+
+class LRUCacheAdvanced {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.cache = new Map();
+        this.head = new Node(0, 0);
+        this.tail = new Node(0, 0);
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+    
+    get(key) {
+        if (!this.cache.has(key)) {
+            return -1;
+        }
+        
+        const node = this.cache.get(key);
+        this.moveToHead(node);
+        return node.value;
+    }
+    
+    put(key, value) {
+        if (this.cache.has(key)) {
+            const node = this.cache.get(key);
+            node.value = value;
+            this.moveToHead(node);
+            return;
+        }
+        
+        const newNode = new Node(key, value);
+        
+        if (this.cache.size >= this.capacity) {
+            const tail = this.removeTail();
+            this.cache.delete(tail.key);
+        }
+        
+        this.cache.set(key, newNode);
+        this.addToHead(newNode);
+    }
+    
+    addToHead(node) {
+        node.prev = this.head;
+        node.next = this.head.next;
+        this.head.next.prev = node;
+        this.head.next = node;
+    }
+    
+    removeNode(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+    
+    moveToHead(node) {
+        this.removeNode(node);
+        this.addToHead(node);
+    }
+    
+    removeTail() {
+        const lastNode = this.tail.prev;
+        this.removeNode(lastNode);
+        return lastNode;
+    }
+}
+
+// Usage
+const cache = new LRUCache(2);
+cache.put(1, 1);
+cache.put(2, 2);
+console.log(cache.get(1)); // 1
+cache.put(3, 3); // evicts key 2
+console.log(cache.get(2)); // -1 (not found)
+cache.put(4, 4); // evicts key 1
+console.log(cache.get(1)); // -1 (not found)
+console.log(cache.get(3)); // 3
+console.log(cache.get(4)); // 4</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q2: Implement Rate Limiter with sliding window</h3>
+                <div class="answer">
+                    <pre><code>class RateLimiter {
+    constructor(maxRequests, windowMs) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMs;
+        this.requests = [];
+    }
+    
+    isAllowed() {
+        const now = Date.now();
+        const windowStart = now - this.windowMs;
+        
+        // Remove old requests
+        this.requests = this.requests.filter(timestamp => timestamp > windowStart);
+        
+        if (this.requests.length < this.maxRequests) {
+            this.requests.push(now);
+            return true;
+        }
+        
+        return false;
+    }
+    
+    timeToNextRequest() {
+        const now = Date.now();
+        const windowStart = now - this.windowMs;
+        
+        // Remove old requests
+        this.requests = this.requests.filter(timestamp => timestamp > windowStart);
+        
+        if (this.requests.length < this.maxRequests) {
+            return 0;
+        }
+        
+        const oldestRequest = Math.min(...this.requests);
+        return this.windowMs - (now - oldestRequest);
+    }
+}
+
+// Advanced Rate Limiter with multiple users
+class MultiUserRateLimiter {
+    constructor(maxRequests, windowMs) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMs;
+        this.userLimits = new Map();
+    }
+    
+    isAllowed(userId) {
+        if (!this.userLimits.has(userId)) {
+            this.userLimits.set(userId, []);
+        }
+        
+        const userRequests = this.userLimits.get(userId);
+        const now = Date.now();
+        const windowStart = now - this.windowMs;
+        
+        // Remove old requests
+        const validRequests = userRequests.filter(timestamp => timestamp > windowStart);
+        this.userLimits.set(userId, validRequests);
+        
+        if (validRequests.length < this.maxRequests) {
+            validRequests.push(now);
+            return true;
+        }
+        
+        return false;
+    }
+    
+    cleanup() {
+        const now = Date.now();
+        const windowStart = now - this.windowMs;
+        
+        for (const [userId, requests] of this.userLimits.entries()) {
+            const validRequests = requests.filter(timestamp => timestamp > windowStart);
+            if (validRequests.length === 0) {
+                this.userLimits.delete(userId);
+            } else {
+                this.userLimits.set(userId, validRequests);
+            }
+        }
+    }
+}
+
+// Token Bucket Algorithm
+class TokenBucket {
+    constructor(capacity, refillRate) {
+        this.capacity = capacity;
+        this.tokens = capacity;
+        this.refillRate = refillRate; // tokens per second
+        this.lastRefill = Date.now();
+    }
+    
+    consume(tokens = 1) {
+        this.refill();
+        
+        if (this.tokens >= tokens) {
+            this.tokens -= tokens;
+            return true;
+        }
+        
+        return false;
+    }
+    
+    refill() {
+        const now = Date.now();
+        const timePassed = (now - this.lastRefill) / 1000;
+        const tokensToAdd = timePassed * this.refillRate;
+        
+        this.tokens = Math.min(this.capacity, this.tokens + tokensToAdd);
+        this.lastRefill = now;
+    }
+    
+    timeToNextToken() {
+        if (this.tokens >= 1) {
+            return 0;
+        }
+        
+        const tokensNeeded = 1 - this.tokens;
+        return (tokensNeeded / this.refillRate) * 1000;
+    }
+}
+
+// Usage examples
+const rateLimiter = new RateLimiter(5, 60000); // 5 requests per minute
+
+// Test rate limiting
+for (let i = 0; i < 10; i++) {
+    console.log(`Request ${i + 1}:`, rateLimiter.isAllowed() ? 'Allowed' : 'Blocked');
+}
+
+const multiUserLimiter = new MultiUserRateLimiter(3, 60000);
+console.log('User 1:', multiUserLimiter.isAllowed('user1')); // true
+console.log('User 1:', multiUserLimiter.isAllowed('user1')); // true
+console.log('User 2:', multiUserLimiter.isAllowed('user2')); // true
+console.log('User 1:', multiUserLimiter.isAllowed('user1')); // true
+console.log('User 1:', multiUserLimiter.isAllowed('user1')); // blocked</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q3: Implement EventBus with priority and wildcard support</h3>
+                <div class="answer">
+                    <pre><code>class EventBus {
+    constructor() {
+        this.events = new Map();
+        this.onceEvents = new Map();
+        this.wildcardEvents = [];
+    }
+    
+    on(event, listener, priority = 0) {
+        if (!this.events.has(event)) {
+            this.events.set(event, []);
+        }
+        
+        this.events.get(event).push({ listener, priority });
+        
+        // Sort by priority (higher priority first)
+        this.events.get(event).sort((a, b) => b.priority - a.priority);
+        
+        // Return unsubscribe function
+        return () => this.off(event, listener);
+    }
+    
+    off(event, listener) {
+        if (!this.events.has(event)) return;
+        
+        const listeners = this.events.get(event);
+        const index = listeners.findIndex(item => item.listener === listener);
+        
+        if (index > -1) {
+            listeners.splice(index, 1);
+        }
+        
+        if (listeners.length === 0) {
+            this.events.delete(event);
+        }
+    }
+    
+    once(event, listener, priority = 0) {
+        const onceWrapper = (data) => {
+            listener(data);
+            this.off(event, onceWrapper);
+        };
+        
+        return this.on(event, onceWrapper, priority);
+    }
+    
+    emit(event, data) {
+        const results = [];
+        
+        // Direct event listeners
+        if (this.events.has(event)) {
+            const listeners = this.events.get(event);
+            for (const { listener } of listeners) {
+                try {
+                    const result = listener(data);
+                    results.push({ type: 'direct', result });
+                } catch (error) {
+                    results.push({ type: 'direct', error });
+                }
+            }
+        }
+        
+        // Wildcard listeners
+        for (const { pattern, listener, priority } of this.wildcardEvents) {
+            if (this.matchPattern(event, pattern)) {
+                try {
+                    const result = listener(data, event);
+                    results.push({ type: 'wildcard', pattern, result });
+                } catch (error) {
+                    results.push({ type: 'wildcard', pattern, error });
+                }
+            }
+        }
+        
+        return results;
+    }
+    
+    onWildcard(pattern, listener, priority = 0) {
+        this.wildcardEvents.push({ pattern, listener, priority });
+        
+        // Sort by priority
+        this.wildcardEvents.sort((a, b) => b.priority - a.priority);
+        
+        return () => {
+            const index = this.wildcardEvents.findIndex(
+                item => item.pattern === pattern && item.listener === listener
+            );
+            if (index > -1) {
+                this.wildcardEvents.splice(index, 1);
+            }
+        };
+    }
+    
+    matchPattern(event, pattern) {
+        if (pattern === '*') return true;
+        
+        if (pattern.includes('*')) {
+            const regex = new RegExp(
+                '^' + pattern.replace(/\*/g, '.*').replace(/\?/g, '.') + '$'
+            );
+            return regex.test(event);
+        }
+        
+        return event === pattern;
+    }
+    
+    // Emit asynchronously
+    async emitAsync(event, data) {
+        const listeners = [];
+        
+        // Collect direct listeners
+        if (this.events.has(event)) {
+            this.events.get(event).forEach(({ listener }) => {
+                listeners.push({ type: 'direct', listener });
+            });
+        }
+        
+        // Collect wildcard listeners
+        this.wildcardEvents.forEach(({ pattern, listener }) => {
+            if (this.matchPattern(event, pattern)) {
+                listeners.push({ type: 'wildcard', pattern, listener });
+            }
+        });
+        
+        // Execute all listeners
+        const promises = listeners.map(async ({ type, listener, pattern }) => {
+            try {
+                const result = type === 'wildcard' 
+                    ? await listener(data, event)
+                    : await listener(data);
+                return { type, pattern, result, status: 'fulfilled' };
+            } catch (error) {
+                return { type, pattern, error, status: 'rejected' };
+            }
+        });
+        
+        return Promise.allSettled(promises);
+    }
+    
+    // Clear all events
+    clear() {
+        this.events.clear();
+        this.wildcardEvents = [];
+    }
+    
+    // Get event statistics
+    stats() {
+        const stats = {
+            directEvents: {},
+            wildcardEvents: this.wildcardEvents.length
+        };
+        
+        for (const [event, listeners] of this.events.entries()) {
+            stats.directEvents[event] = listeners.length;
+        }
+        
+        return stats;
+    }
+}
+
+// Usage examples
+const eventBus = new EventBus();
+
+// Direct event listeners
+eventBus.on('user:login', (user) => {
+    console.log('User logged in:', user.name);
+});
+
+eventBus.on('user:login', (user) => {
+    console.log('Sending welcome email to:', user.email);
+}, 10); // Higher priority
+
+// Wildcard listeners
+eventBus.onWildcard('user:*', (data, event) => {
+    console.log(`User event: ${event}`, data);
+});
+
+eventBus.onWildcard('*', (data, event) => {
+    console.log(`All events: ${event}`, data);
+}, -1); // Lowest priority
+
+// Emit events
+eventBus.emit('user:login', { name: 'John', email: 'john@example.com' });
+eventBus.emit('user:logout', { name: 'John' });
+
+// Async event handling
+eventBus.on('data:process', async (data) => {
+    console.log('Processing data...');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    console.log('Data processed:', data);
+});
+
+eventBus.emitAsync('data:process', { id: 1, value: 'test' })
+    .then(results => console.log('Async results:', results));</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="data-structures">
+            <h2>🏗️ Data Structure Challenges</h2>
+            
+            <div class="question">
+                <h3>Q4: Implement a Trie (Prefix Tree) with autocomplete</h3>
+                <div class="answer">
+                    <pre><code>class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.isEndOfWord = false;
+        this.frequency = 0;
+        this.data = null; // Store additional data
+    }
+}
+
+class Trie {
+    constructor() {
+        this.root = new TrieNode();
+        this.size = 0;
+    }
+    
+    insert(word, data = null) {
+        let current = this.root;
+        
+        for (const char of word) {
+            if (!current.children.has(char)) {
+                current.children.set(char, new TrieNode());
+            }
+            current = current.children.get(char);
+        }
+        
+        if (!current.isEndOfWord) {
+            this.size++;
+        }
+        
+        current.isEndOfWord = true;
+        current.frequency++;
+        current.data = data;
+    }
+    
+    search(word) {
+        let current = this.root;
+        
+        for (const char of word) {
+            if (!current.children.has(char)) {
+                return null;
+            }
+            current = current.children.get(char);
+        }
+        
+        return current.isEndOfWord ? current : null;
+    }
+    
+    startsWith(prefix) {
+        let current = this.root;
+        
+        for (const char of prefix) {
+            if (!current.children.has(char)) {
+                return false;
+            }
+            current = current.children.get(char);
+        }
+        
+        return true;
+    }
+    
+    getAllWords(prefix = '') {
+        const words = [];
+        const current = prefix ? this.getNode(prefix) : this.root;
+        
+        if (!current) return words;
+        
+        this.collectWords(current, prefix, words);
+        return words;
+    }
+    
+    collectWords(node, prefix, words) {
+        if (node.isEndOfWord) {
+            words.push({
+                word: prefix,
+                frequency: node.frequency,
+                data: node.data
+            });
+        }
+        
+        for (const [char, child] of node.children.entries()) {
+            this.collectWords(child, prefix + char, words);
+        }
+    }
+    
+    getNode(prefix) {
+        let current = this.root;
+        
+        for (const char of prefix) {
+            if (!current.children.has(char)) {
+                return null;
+            }
+            current = current.children.get(char);
+        }
+        
+        return current;
+    }
+    
+    getAutocompleteSuggestions(prefix, limit = 10) {
+        const current = this.getNode(prefix);
+        if (!current) return [];
+        
+        const suggestions = [];
+        this.collectWords(current, prefix, suggestions);
+        
+        // Sort by frequency and limit
+        return suggestions
+            .sort((a, b) => b.frequency - a.frequency)
+            .slice(0, limit)
+            .map(item => item.word);
+    }
+    
+    delete(word) {
+        return this.deleteHelper(this.root, word, 0);
+    }
+    
+    deleteHelper(node, word, index) {
+        if (index === word.length) {
+            if (!node.isEndOfWord) {
+                return false;
+            }
+            
+            node.isEndOfWord = false;
+            node.frequency = 0;
+            node.data = null;
+            this.size--;
+            return node.children.size === 0;
+        }
+        
+        const char = word[index];
+        if (!node.children.has(char)) {
+            return false;
+        }
+        
+        const shouldDeleteChild = this.deleteHelper(
+            node.children.get(char), 
+            word, 
+            index + 1
+        );
+        
+        if (shouldDeleteChild) {
+            node.children.delete(char);
+            return node.children.size === 0 && !node.isEndOfWord;
+        }
+        
+        return false;
+    }
+    
+    update(word, newData) {
+        const node = this.search(word);
+        if (node) {
+            node.data = newData;
+            return true;
+        }
+        return false;
+    }
+    
+    // Get all words with given prefix and their frequencies
+    getPrefixInfo(prefix) {
+        const current = this.getNode(prefix);
+        if (!current) return null;
+        
+        const words = [];
+        this.collectWords(current, prefix, words);
+        
+        const totalFrequency = words.reduce((sum, item) => sum + item.frequency, 0);
+        
+        return {
+            prefix,
+            exists: current.isEndOfWord,
+            wordCount: words.length,
+            totalFrequency,
+            words: words.sort((a, b) => b.frequency - a.frequency)
+        };
+    }
+}
+
+// Autocomplete System
+class AutocompleteSystem {
+    constructor() {
+        this.trie = new Trie();
+        this.userHistory = new Map(); // Track user search history
+    }
+    
+    addWord(word, category = 'general') {
+        this.trie.insert(word, { category, added: Date.now() });
+    }
+    
+    addWords(words) {
+        words.forEach(word => {
+            if (typeof word === 'string') {
+                this.addWord(word);
+            } else if (typeof word === 'object' && word.word) {
+                this.addWord(word.word, word.category);
+            }
+        });
+    }
+    
+    getSuggestions(prefix, userId = null, limit = 10) {
+        let suggestions = this.trie.getAutocompleteSuggestions(prefix, limit * 2);
+        
+        // Boost suggestions based on user history
+        if (userId && this.userHistory.has(userId)) {
+            const history = this.userHistory.get(userId);
+            suggestions.sort((a, b) => {
+                const aHistory = history.get(a) || 0;
+                const bHistory = history.get(b) || 0;
+                return bHistory - aHistory;
+            });
+        }
+        
+        return suggestions.slice(0, limit);
+    }
+    
+    recordSearch(userId, word) {
+        if (!this.userHistory.has(userId)) {
+            this.userHistory.set(userId, new Map());
+        }
+        
+        const history = this.userHistory.get(userId);
+        history.set(word, (history.get(word) || 0) + 1);
+    }
+    
+    getPopularWords(limit = 10) {
+        const allWords = this.trie.getAllWords();
+        return allWords
+            .sort((a, b) => b.frequency - a.frequency)
+            .slice(0, limit)
+            .map(item => item.word);
+    }
+}
+
+// Usage examples
+const autocomplete = new AutocompleteSystem();
+
+// Add words
+autocomplete.addWords([
+    'javascript',
+    'java',
+    'python',
+    'typescript',
+    'react',
+    'vue',
+    'angular',
+    'nodejs',
+    'express',
+    'mongodb'
+]);
+
+// Get suggestions
+console.log(autocomplete.getSuggestions('j')); // ['javascript', 'java']
+console.log(autocomplete.getSuggestions('py')); // ['python']
+console.log(autocomplete.getSuggestions('n')); // ['nodejs']
+
+// Record user searches
+autocomplete.recordSearch('user1', 'javascript');
+autocomplete.recordSearch('user1', 'javascript');
+autocomplete.recordSearch('user1', 'java');
+
+// Personalized suggestions
+console.log(autocomplete.getSuggestions('j', 'user1')); // ['javascript', 'java'] (javascript first due to history)
+
+// Advanced Trie with T9 predictive text
+class T9Trie {
+    constructor() {
+        this.root = new TrieNode();
+        this.numberToLetters = {
+            '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',
+            '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'
+        };
+    }
+    
+    insert(word) {
+        let current = this.root;
+        
+        for (const char of word) {
+            if (!current.children.has(char)) {
+                current.children.set(char, new TrieNode());
+            }
+            current = current.children.get(char);
+        }
+        
+        current.isEndOfWord = true;
+        current.frequency++;
+    }
+    
+    getWordsFromNumbers(numbers) {
+        const words = [];
+        this.generateWords(numbers, 0, '', this.root, words);
+        return words.sort((a, b) => b.frequency - a.frequency);
+    }
+    
+    generateWords(numbers, index, prefix, node, words) {
+        if (index === numbers.length) {
+            if (node.isEndOfWord) {
+                words.push({ word: prefix, frequency: node.frequency });
+            }
+            return;
+        }
+        
+        const letters = this.numberToLetters[numbers[index]];
+        if (!letters) return;
+        
+        for (const letter of letters) {
+            const child = node.children.get(letter);
+            if (child) {
+                this.generateWords(numbers, index + 1, prefix + letter, child, words);
+            }
+        }
+    }
+}
+
+// Usage
+const t9 = new T9Trie();
+['hello', 'gel', 'gello', 'helo'].forEach(word => t9.insert(word));
+console.log(t9.getWordsFromNumbers('43556')); // ['hello', 'gello', 'helo']</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q5: Implement a Graph with BFS, DFS, and Dijkstra's algorithm</h3>
+                <div class="answer">
+                    <pre><code>class Graph {
+    constructor(directed = false) {
+        this.directed = directed;
+        this.adjacencyList = new Map();
+        this.vertices = new Set();
+    }
+    
+    addVertex(vertex) {
+        if (!this.vertices.has(vertex)) {
+            this.vertices.add(vertex);
+            this.adjacencyList.set(vertex, []);
+        }
+    }
+    
+    addEdge(vertex1, vertex2, weight = 1) {
+        this.addVertex(vertex1);
+        this.addVertex(vertex2);
+        
+        this.adjacencyList.get(vertex1).push({ vertex: vertex2, weight });
+        
+        if (!this.directed) {
+            this.adjacencyList.get(vertex2).push({ vertex: vertex1, weight });
+        }
+    }
+    
+    removeVertex(vertex) {
+        if (!this.vertices.has(vertex)) return;
+        
+        // Remove all edges to this vertex
+        for (const [v, edges] of this.adjacencyList.entries()) {
+            this.adjacencyList.set(v, edges.filter(e => e.vertex !== vertex));
+        }
+        
+        // Remove the vertex and its edges
+        this.vertices.delete(vertex);
+        this.adjacencyList.delete(vertex);
+    }
+    
+    removeEdge(vertex1, vertex2) {
+        if (!this.vertices.has(vertex1) || !this.vertices.has(vertex2)) return;
+        
+        this.adjacencyList.set(vertex1, 
+            this.adjacencyList.get(vertex1).filter(e => e.vertex !== vertex2)
+        );
+        
+        if (!this.directed) {
+            this.adjacencyList.set(vertex2, 
+                this.adjacencyList.get(vertex2).filter(e => e.vertex !== vertex1)
+            );
+        }
+    }
+    
+    // Breadth-First Search
+    bfs(startVertex, callback) {
+        if (!this.vertices.has(startVertex)) return;
+        
+        const visited = new Set();
+        const queue = [startVertex];
+        visited.add(startVertex);
+        
+        while (queue.length > 0) {
+            const vertex = queue.shift();
+            
+            if (callback) {
+                callback(vertex);
+            }
+            
+            for (const { vertex: neighbor } of this.adjacencyList.get(vertex)) {
+                if (!visited.has(neighbor)) {
+                    visited.add(neighbor);
+                    queue.push(neighbor);
+                }
+            }
+        }
+        
+        return visited;
+    }
+    
+    // Depth-First Search (recursive)
+    dfs(startVertex, callback, visited = new Set()) {
+        if (!this.vertices.has(startVertex)) return visited;
+        
+        visited.add(startVertex);
+        
+        if (callback) {
+            callback(startVertex);
+        }
+        
+        for (const { vertex: neighbor } of this.adjacencyList.get(startVertex)) {
+            if (!visited.has(neighbor)) {
+                this.dfs(neighbor, callback, visited);
+            }
+        }
+        
+        return visited;
+    }
+    
+    // Depth-First Search (iterative)
+    dfsIterative(startVertex, callback) {
+        if (!this.vertices.has(startVertex)) return;
+        
+        const visited = new Set();
+        const stack = [startVertex];
+        
+        while (stack.length > 0) {
+            const vertex = stack.pop();
+            
+            if (!visited.has(vertex)) {
+                visited.add(vertex);
+                
+                if (callback) {
+                    callback(vertex);
+                }
+                
+                for (const { vertex: neighbor } of this.adjacencyList.get(vertex)) {
+                    if (!visited.has(neighbor)) {
+                        stack.push(neighbor);
+                    }
+                }
+            }
+        }
+        
+        return visited;
+    }
+    
+    // Find shortest path (unweighted)
+    shortestPath(startVertex, endVertex) {
+        if (!this.vertices.has(startVertex) || !this.vertices.has(endVertex)) {
+            return null;
+        }
+        
+        const visited = new Set();
+        const queue = [{ vertex: startVertex, path: [startVertex] }];
+        visited.add(startVertex);
+        
+        while (queue.length > 0) {
+            const { vertex, path } = queue.shift();
+            
+            if (vertex === endVertex) {
+                return path;
+            }
+            
+            for (const { vertex: neighbor } of this.adjacencyList.get(vertex)) {
+                if (!visited.has(neighbor)) {
+                    visited.add(neighbor);
+                    queue.push({ vertex: neighbor, path: [...path, neighbor] });
+                }
+            }
+        }
+        
+        return null;
+    }
+    
+    // Dijkstra's algorithm for weighted graphs
+    dijkstra(startVertex) {
+        if (!this.vertices.has(startVertex)) {
+            return null;
+        }
+        
+        const distances = new Map();
+        const previous = new Map();
+        const unvisited = new Set(this.vertices);
+        
+        // Initialize distances
+        for (const vertex of this.vertices) {
+            distances.set(vertex, vertex === startVertex ? 0 : Infinity);
+        }
+        
+        while (unvisited.size > 0) {
+            // Find unvisited vertex with minimum distance
+            let currentVertex = null;
+            let minDistance = Infinity;
+            
+            for (const vertex of unvisited) {
+                if (distances.get(vertex) < minDistance) {
+                    minDistance = distances.get(vertex);
+                    currentVertex = vertex;
+                }
+            }
+            
+            if (currentVertex === null || minDistance === Infinity) {
+                break;
+            }
+            
+            unvisited.delete(currentVertex);
+            
+            // Update distances to neighbors
+            for (const { vertex: neighbor, weight } of this.adjacencyList.get(currentVertex)) {
+                const altDistance = distances.get(currentVertex) + weight;
+                
+                if (altDistance < distances.get(neighbor)) {
+                    distances.set(neighbor, altDistance);
+                    previous.set(neighbor, currentVertex);
+                }
+            }
+        }
+        
+        return { distances, previous };
+    }
+    
+    // Get shortest path from Dijkstra results
+    getShortestPath(previous, startVertex, endVertex) {
+        const path = [];
+        let current = endVertex;
+        
+        while (current !== undefined) {
+            path.unshift(current);
+            current = previous.get(current);
+        }
+        
+        return path[0] === startVertex ? path : null;
+    }
+    
+    // Detect cycles
+    hasCycle() {
+        const visited = new Set();
+        const recursionStack = new Set();
+        
+        for (const vertex of this.vertices) {
+            if (!visited.has(vertex)) {
+                if (this.hasCycleUtil(vertex, visited, recursionStack)) {
+                    return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    hasCycleUtil(vertex, visited, recursionStack) {
+        visited.add(vertex);
+        recursionStack.add(vertex);
+        
+        for (const { vertex: neighbor } of this.adjacencyList.get(vertex)) {
+            if (!visited.has(neighbor)) {
+                if (this.hasCycleUtil(neighbor, visited, recursionStack)) {
+                    return true;
+                }
+            } else if (recursionStack.has(neighbor)) {
+                return true;
+            }
+        }
+        
+        recursionStack.delete(vertex);
+        return false;
+    }
+    
+    // Topological sort (for DAGs)
+    topologicalSort() {
+        const visited = new Set();
+        const stack = [];
+        
+        for (const vertex of this.vertices) {
+            if (!visited.has(vertex)) {
+                this.topologicalSortUtil(vertex, visited, stack);
+            }
+        }
+        
+        return stack.reverse();
+    }
+    
+    topologicalSortUtil(vertex, visited, stack) {
+        visited.add(vertex);
+        
+        for (const { vertex: neighbor } of this.adjacencyList.get(vertex)) {
+            if (!visited.has(neighbor)) {
+                this.topologicalSortUtil(neighbor, visited, stack);
+            }
+        }
+        
+        stack.push(vertex);
+    }
+    
+    // Get graph statistics
+    getStats() {
+        let edgeCount = 0;
+        
+        for (const edges of this.adjacencyList.values()) {
+            edgeCount += edges.length;
+        }
+        
+        if (!this.directed) {
+            edgeCount /= 2;
+        }
+        
+        return {
+            vertexCount: this.vertices.size,
+            edgeCount,
+            isDirected: this.directed,
+            density: edgeCount / (this.vertices.size * (this.vertices.size - 1))
+        };
+    }
+}
+
+// Usage examples
+const graph = new Graph();
+
+// Add vertices and edges
+graph.addEdge('A', 'B', 4);
+graph.addEdge('A', 'C', 2);
+graph.addEdge('B', 'C', 5);
+graph.addEdge('B', 'D', 10);
+graph.addEdge('C', 'E', 3);
+graph.addEdge('E', 'D', 4);
+graph.addEdge('D', 'F', 11);
+
+// BFS traversal
+console.log('BFS:');
+graph.bfs('A', (vertex) => console.log(vertex));
+
+// DFS traversal
+console.log('\nDFS:');
+graph.dfs('A', (vertex) => console.log(vertex));
+
+// Shortest path (unweighted)
+console.log('\nShortest path A to F:', graph.shortestPath('A', 'F'));
+
+// Dijkstra's algorithm
+console.log('\nDijkstra from A:');
+const dijkstraResult = graph.dijkstra('A');
+console.log('Distances:', dijkstraResult.distances);
+console.log('Previous:', dijkstraResult.previous);
+
+// Get shortest path using Dijkstra
+const shortestPath = graph.getShortestPath(dijkstraResult.previous, 'A', 'F');
+console.log('Shortest path A to F (weighted):', shortestPath);
+
+// Check for cycles
+console.log('\nHas cycle:', graph.hasCycle());
+
+// Graph statistics
+console.log('\nGraph stats:', graph.getStats());
+
+// Advanced: Find all paths between two vertices
+class PathFinder extends Graph {
+    findAllPaths(startVertex, endVertex, maxPaths = 100) {
+        const paths = [];
+        const visited = new Set();
+        
+        this.findAllPathsUtil(startVertex, endVertex, visited, [startVertex], paths, maxPaths);
+        
+        return paths;
+    }
+    
+    findAllPathsUtil(current, end, visited, path, paths, maxPaths) {
+        if (paths.length >= maxPaths) return;
+        
+        if (current === end) {
+            paths.push([...path]);
+            return;
+        }
+        
+        visited.add(current);
+        
+        for (const { vertex: neighbor } of this.adjacencyList.get(current)) {
+            if (!visited.has(neighbor)) {
+                path.push(neighbor);
+                this.findAllPathsUtil(neighbor, end, visited, path, paths, maxPaths);
+                path.pop();
+            }
+        }
+        
+        visited.delete(current);
+    }
+    
+    // Find all paths with total weight
+    findAllPathsWithWeights(startVertex, endVertex, maxPaths = 100) {
+        const paths = [];
+        const visited = new Set();
+        
+        this.findAllPathsWithWeightsUtil(
+            startVertex, endVertex, visited, [startVertex], 0, paths, maxPaths
+        );
+        
+        return paths.sort((a, b) => a.weight - b.weight);
+    }
+    
+    findAllPathsWithWeightsUtil(current, end, visited, path, weight, paths, maxPaths) {
+        if (paths.length >= maxPaths) return;
+        
+        if (current === end) {
+            paths.push({ path: [...path], weight });
+            return;
+        }
+        
+        visited.add(current);
+        
+        for (const { vertex: neighbor, weight: edgeWeight } of this.adjacencyList.get(current)) {
+            if (!visited.has(neighbor)) {
+                path.push(neighbor);
+                this.findAllPathsWithWeightsUtil(
+                    neighbor, end, visited, path, weight + edgeWeight, paths, maxPaths
+                );
+                path.pop();
+            }
+        }
+        
+        visited.delete(current);
+    }
+}
+
+// Usage of PathFinder
+const pathFinder = new PathFinder();
+pathFinder.addEdge('A', 'B', 1);
+pathFinder.addEdge('A', 'C', 2);
+pathFinder.addEdge('B', 'C', 1);
+pathFinder.addEdge('B', 'D', 3);
+pathFinder.addEdge('C', 'D', 1);
+
+console.log('\nAll paths from A to D:');
+console.log(pathFinder.findAllPaths('A', 'D'));
+
+console.log('\nAll paths with weights from A to D:');
+console.log(pathFinder.findAllPathsWithWeights('A', 'D'));</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="system-design">
+            <h2>🏛️ System Design Challenges</h2>
+            
+            <div class="question">
+                <h3>Q6: Implement a PubSub system with message persistence</h3>
+                <div class="answer">
+                    <pre><code>class Message {
+    constructor(topic, data, id = null, timestamp = null) {
+        this.id = id || this.generateId();
+        this.topic = topic;
+        this.data = data;
+        this.timestamp = timestamp || Date.now();
+        this.persistent = false;
+        this.expiry = null;
+    }
+    
+    generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+    
+    setPersistent(expiryMs = null) {
+        this.persistent = true;
+        this.expiry = expiryMs ? Date.now() + expiryMs : null;
+        return this;
+    }
+    
+    isExpired() {
+        return this.expiry && Date.now() > this.expiry;
+    }
+}
+
+class Subscription {
+    constructor(topic, callback, options = {}) {
+        this.topic = topic;
+        this.callback = callback;
+        this.id = this.generateId();
+        this.persistent = options.persistent || false;
+        this.lastProcessed = options.lastProcessed || 0;
+        this.maxRetries = options.maxRetries || 3;
+        this.retryDelay = options.retryDelay || 1000;
+        this.filter = options.filter || null;
+    }
+    
+    generateId() {
+        return Math.random().toString(36).substr(2, 9);
+    }
+    
+    shouldProcess(message) {
+        if (message.timestamp <= this.lastProcessed) {
+            return false;
+        }
+        
+        if (this.filter && !this.filter(message)) {
+            return false;
+        }
+        
+        return true;
+    }
+    
+    updateLastProcessed(timestamp) {
+        this.lastProcessed = timestamp;
+    }
+}
+
+class PubSubSystem {
+    constructor(options = {}) {
+        this.topics = new Map();
+        this.subscriptions = new Map();
+        this.messageQueue = [];
+        this.processing = false;
+        this.persistenceEnabled = options.persistence || false;
+        this.storage = options.storage || new MemoryStorage();
+        this.maxQueueSize = options.maxQueueSize || 10000;
+        this.batchSize = options.batchSize || 100;
+        this.processInterval = options.processInterval || 100;
+        
+        if (this.persistenceEnabled) {
+            this.loadPersistedData();
+        }
+        
+        this.startProcessing();
+    }
+    
+    async publish(topic, data, options = {}) {
+        const message = new Message(topic, data);
+        
+        if (options.persistent) {
+            message.setPersistent(options.expiry);
+        }
+        
+        // Add to queue
+        this.messageQueue.push(message);
+        
+        // Persist if needed
+        if (message.persistent && this.persistenceEnabled) {
+            await this.storage.saveMessage(message);
+        }
+        
+        // Trim queue if too large
+        if (this.messageQueue.length > this.maxQueueSize) {
+            this.messageQueue = this.messageQueue.slice(-this.maxQueueSize);
+        }
+        
+        return message.id;
+    }
+    
+    subscribe(topic, callback, options = {}) {
+        const subscription = new Subscription(topic, callback, options);
+        
+        if (!this.subscriptions.has(topic)) {
+            this.subscriptions.set(topic, new Set());
+        }
+        
+        this.subscriptions.get(topic).add(subscription);
+        
+        // Persist subscription if needed
+        if (subscription.persistent && this.persistenceEnabled) {
+            this.storage.saveSubscription(subscription);
+        }
+        
+        // Return unsubscribe function
+        return () => this.unsubscribe(topic, subscription.id);
+    }
+    
+    unsubscribe(topic, subscriptionId) {
+        if (!this.subscriptions.has(topic)) return false;
+        
+        const subscriptions = this.subscriptions.get(topic);
+        const subscription = Array.from(subscriptions).find(s => s.id === subscriptionId);
+        
+        if (subscription) {
+            subscriptions.delete(subscription);
+            
+            if (subscription.persistent && this.persistenceEnabled) {
+                this.storage.deleteSubscription(subscription.id);
+            }
+            
+            return true;
+        }
+        
+        return false;
+    }
+    
+    async startProcessing() {
+        if (this.processing) return;
+        
+        this.processing = true;
+        
+        while (this.processing) {
+            await this.processBatch();
+            await this.sleep(this.processInterval);
+        }
+    }
+    
+    stopProcessing() {
+        this.processing = false;
+    }
+    
+    async processBatch() {
+        if (this.messageQueue.length === 0) return;
+        
+        const batch = this.messageQueue.splice(0, this.batchSize);
+        const processedMessages = [];
+        
+        for (const message of batch) {
+            await this.processMessage(message);
+            processedMessages.push(message);
+        }
+        
+        // Clean up expired persistent messages
+        if (this.persistenceEnabled) {
+            await this.cleanupExpiredMessages();
+        }
+    }
+    
+    async processMessage(message) {
+        if (!this.subscriptions.has(message.topic)) return;
+        
+        const subscriptions = Array.from(this.subscriptions.get(message.topic));
+        const results = [];
+        
+        for (const subscription of subscriptions) {
+            if (!subscription.shouldProcess(message)) continue;
+            
+            try {
+                await this.deliverMessage(subscription, message);
+                subscription.updateLastProcessed(message.timestamp);
+                
+                // Update persistent subscription
+                if (subscription.persistent && this.persistenceEnabled) {
+                    await this.storage.updateSubscription(subscription);
+                }
+                
+                results.push({ subscriptionId: subscription.id, status: 'delivered' });
+            } catch (error) {
+                console.error(`Failed to deliver message ${message.id} to subscription ${subscription.id}:`, error);
+                results.push({ subscriptionId: subscription.id, status: 'failed', error });
+                
+                // Retry logic could be implemented here
+            }
+        }
+        
+        return results;
+    }
+    
+    async deliverMessage(subscription, message) {
+        if (typeof subscription.callback === 'function') {
+            await subscription.callback(message);
+        } else {
+            console.warn(`Invalid callback for subscription ${subscription.id}`);
+        }
+    }
+    
+    async loadPersistedData() {
+        try {
+            // Load persisted messages
+            const messages = await this.storage.loadMessages();
+            this.messageQueue.push(...messages.filter(m => !m.isExpired()));
+            
+            // Load persisted subscriptions
+            const subscriptions = await this.storage.loadSubscriptions();
+            for (const subscription of subscriptions) {
+                if (!this.subscriptions.has(subscription.topic)) {
+                    this.subscriptions.set(subscription.topic, new Set());
+                }
+                this.subscriptions.get(subscription.topic).add(subscription);
+            }
+        } catch (error) {
+            console.error('Failed to load persisted data:', error);
+        }
+    }
+    
+    async cleanupExpiredMessages() {
+        try {
+            await this.storage.cleanupExpiredMessages();
+        } catch (error) {
+            console.error('Failed to cleanup expired messages:', error);
+        }
+    }
+    
+    getStats() {
+        const stats = {
+            queueSize: this.messageQueue.length,
+            topics: this.subscriptions.size,
+            totalSubscriptions: 0,
+            processing: this.processing
+        };
+        
+        for (const subscriptions of this.subscriptions.values()) {
+            stats.totalSubscriptions += subscriptions.size;
+        }
+        
+        return stats;
+    }
+    
+    getTopicStats(topic) {
+        const subscriptions = this.subscriptions.get(topic);
+        return {
+            topic,
+            subscriptionCount: subscriptions ? subscriptions.size : 0,
+            pendingMessages: this.messageQueue.filter(m => m.topic === topic).length
+        };
+    }
+    
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+}
+
+// Storage interface and implementations
+class StorageInterface {
+    async saveMessage(message) { throw new Error('Not implemented'); }
+    async loadMessages() { throw new Error('Not implemented'); }
+    async saveSubscription(subscription) { throw new Error('Not implemented'); }
+    async loadSubscriptions() { throw new Error('Not implemented'); }
+    async updateSubscription(subscription) { throw new Error('Not implemented'); }
+    async deleteSubscription(subscriptionId) { throw new Error('Not implemented'); }
+    async cleanupExpiredMessages() { throw new Error('Not implemented'); }
+}
+
+class MemoryStorage extends StorageInterface {
+    constructor() {
+        super();
+        this.messages = new Map();
+        this.subscriptions = new Map();
+    }
+    
+    async saveMessage(message) {
+        this.messages.set(message.id, message);
+    }
+    
+    async loadMessages() {
+        return Array.from(this.messages.values());
+    }
+    
+    async saveSubscription(subscription) {
+        this.subscriptions.set(subscription.id, subscription);
+    }
+    
+    async loadSubscriptions() {
+        return Array.from(this.subscriptions.values());
+    }
+    
+    async updateSubscription(subscription) {
+        this.subscriptions.set(subscription.id, subscription);
+    }
+    
+    async deleteSubscription(subscriptionId) {
+        this.subscriptions.delete(subscriptionId);
+    }
+    
+    async cleanupExpiredMessages() {
+        for (const [id, message] of this.messages.entries()) {
+            if (message.isExpired()) {
+                this.messages.delete(id);
+            }
+        }
+    }
+}
+
+// LocalStorage implementation
+class LocalStorage extends StorageInterface {
+    constructor() {
+        super();
+        this.messageKey = 'pubsub_messages';
+        this.subscriptionKey = 'pubsub_subscriptions';
+    }
+    
+    async saveMessage(message) {
+        const messages = this.getMessages();
+        messages[message.id] = message;
+        localStorage.setItem(this.messageKey, JSON.stringify(messages));
+    }
+    
+    async loadMessages() {
+        return Object.values(this.getMessages());
+    }
+    
+    getMessages() {
+        const stored = localStorage.getItem(this.messageKey);
+        return stored ? JSON.parse(stored) : {};
+    }
+    
+    async saveSubscription(subscription) {
+        const subscriptions = this.getSubscriptions();
+        subscriptions[subscription.id] = subscription;
+        localStorage.setItem(this.subscriptionKey, JSON.stringify(subscriptions));
+    }
+    
+    async loadSubscriptions() {
+        return Object.values(this.getSubscriptions());
+    }
+    
+    getSubscriptions() {
+        const stored = localStorage.getItem(this.subscriptionKey);
+        return stored ? JSON.parse(stored) : {};
+    }
+    
+    async updateSubscription(subscription) {
+        await this.saveSubscription(subscription);
+    }
+    
+    async deleteSubscription(subscriptionId) {
+        const subscriptions = this.getSubscriptions();
+        delete subscriptions[subscriptionId];
+        localStorage.setItem(this.subscriptionKey, JSON.stringify(subscriptions));
+    }
+    
+    async cleanupExpiredMessages() {
+        const messages = this.getMessages();
+        for (const [id, message] of Object.entries(messages)) {
+            if (new Message(message.topic, message.data, message.id, message.timestamp).isExpired()) {
+                delete messages[id];
+            }
+        }
+        localStorage.setItem(this.messageKey, JSON.stringify(messages));
+    }
+}
+
+// Usage examples
+const pubsub = new PubSubSystem({
+    persistence: true,
+    storage: new LocalStorage(),
+    maxQueueSize: 1000,
+    batchSize: 10,
+    processInterval: 50
+});
+
+// Subscribe to topics
+const unsubscribe1 = pubsub.subscribe('news', (message) => {
+    console.log('News received:', message.data);
+}, { persistent: true });
+
+const unsubscribe2 = pubsub.subscribe('news', (message) => {
+    console.log('News processor:', message.data);
+}, { 
+    persistent: true,
+    filter: (message) => message.data.priority === 'high'
+});
+
+// Publish messages
+pubsub.publish('news', { title: 'Breaking News', content: 'Hello World!' });
+pubsub.publish('news', { title: 'Urgent', content: 'Important update', priority: 'high' }, { persistent: true });
+
+// Get statistics
+console.log('PubSub stats:', pubsub.getStats());
+console.log('News topic stats:', pubsub.getTopicStats('news'));
+
+// Advanced: Message patterns and routing
+class MessageRouter {
+    constructor(pubsub) {
+        this.pubsub = pubsub;
+        this.routes = new Map();
+    }
+    
+    addRoute(pattern, handler) {
+        const regex = new RegExp(pattern.replace(/\*/g, '.*'));
+        this.routes.set(regex, handler);
+    }
+    
+    async route(message) {
+        for (const [pattern, handler] of this.routes.entries()) {
+            if (pattern.test(message.topic)) {
+                await handler(message);
+            }
+        }
+    }
+}
+
+// Usage with router
+const router = new MessageRouter(pubsub);
+router.addRoute('user.*', async (message) => {
+    console.log('User event:', message.topic, message.data);
+});
+
+router.addRoute('order.*', async (message) => {
+    console.log('Order event:', message.topic, message.data);
+});
+
+pubsub.publish('user.login', { userId: 123, timestamp: Date.now() });
+pubsub.publish('order.created', { orderId: 456, amount: 99.99 });</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="optimization">
+            <h2>⚡ Performance Optimization</h2>
+            
+            <div class="question">
+                <h3>Q7: Implement a Virtual DOM with efficient diffing</h3>
+                <div class="answer">
+                    <pre><code>// Virtual DOM Node
+class VNode {
+    constructor(tag, props = {}, children = []) {
+        this.tag = tag;
+        this.props = props;
+        this.children = children;
+        this.key = props.key || null;
+        this.ref = null;
+    }
+    
+    static createElement(tag, props, ...children) {
+        return new VNode(tag, props, children.flat());
+    }
+}
+
+// Virtual DOM implementation with optimized diffing
+class OptimizedVirtualDOM {
+    constructor() {
+        this.componentMap = new WeakMap();
+        this.eventListeners = new Map();
+        this.nodePool = new Map(); // Node pooling for reuse
+    }
+    
+    // Create real DOM from virtual node
+    createDOMElement(vnode) {
+        if (typeof vnode === 'string' || typeof vnode === 'number') {
+            return document.createTextNode(vnode);
+        }
+        
+        let dom;
+        
+        // Try to reuse from pool
+        if (this.nodePool.has(vnode.tag)) {
+            dom = this.nodePool.get(vnode.tag).pop();
+            if (!dom) {
+                dom = document.createElement(vnode.tag);
+            }
+        } else {
+            dom = document.createElement(vnode.tag);
+        }
+        
+        // Set ref if provided
+        if (vnode.props.ref) {
+            vnode.props.ref.current = dom;
+        }
+        
+        // Update properties efficiently
+        this.updateDOMProperties(dom, {}, vnode.props);
+        
+        // Update children
+        this.updateChildren(dom, [], vnode.children);
+        
+        return dom;
+    }
+    
+    // Update DOM properties
+    updateDOMProperties(dom, oldProps, newProps) {
+        // Remove old properties
+        Object.keys(oldProps).forEach(key => {
+            if (key !== 'key' && key !== 'ref' && !(key in newProps)) {
+                this.removeDOMProperty(dom, key, oldProps[key]);
+            }
+        });
+        
+        // Add/update new properties
+        Object.keys(newProps).forEach(key => {
+            if (key !== 'key' && key !== 'ref') {
+                const oldValue = oldProps[key];
+                const newValue = newProps[key];
+                
+                if (oldValue !== newValue) {
+                    this.setDOMProperty(dom, key, newValue);
+                }
+            }
+        });
+    }
+    
+    setDOMProperty(dom, key, value) {
+        if (key.startsWith('on') && key.toLowerCase() in window) {
+            const eventType = key.toLowerCase().substring(2);
+            
+            // Remove old listener
+            if (this.eventListeners.has(dom)) {
+                const listeners = this.eventListeners.get(dom);
+                if (listeners[eventType]) {
+                    dom.removeEventListener(eventType, listeners[eventType]);
+                }
+            }
+            
+            // Add new listener
+            dom.addEventListener(eventType, value);
+            
+            // Store listener reference
+            if (!this.eventListeners.has(dom)) {
+                this.eventListeners.set(dom, {});
+            }
+            this.eventListeners.get(dom)[eventType] = value;
+        } else if (key === 'className') {
+            dom.className = value;
+        } else if (key === 'style' && typeof value === 'object') {
+            Object.assign(dom.style, value);
+        } else if (key === 'dangerouslySetInnerHTML') {
+            dom.innerHTML = value.__html;
+        } else {
+            dom.setAttribute(key, value);
+        }
+    }
+    
+    removeDOMProperty(dom, key, oldValue) {
+        if (key.startsWith('on') && key.toLowerCase() in window) {
+            const eventType = key.toLowerCase().substring(2);
+            
+            if (this.eventListeners.has(dom)) {
+                const listeners = this.eventListeners.get(dom);
+                if (listeners[eventType]) {
+                    dom.removeEventListener(eventType, listeners[eventType]);
+                    delete listeners[eventType];
+                }
+            }
+        } else if (key === 'className') {
+            dom.className = '';
+        } else if (key === 'style') {
+            dom.style.cssText = '';
+        } else {
+            dom.removeAttribute(key);
+        }
+    }
+    
+    // Optimized children reconciliation
+    updateChildren(dom, oldChildren, newChildren) {
+        const oldKeyMap = this.createKeyMap(oldChildren);
+        const newKeyMap = this.createKeyMap(newChildren);
+        
+        let oldIndex = 0;
+        let newIndex = 0;
+        let lastIndex = oldChildren.length;
+        
+        // Phase 1: Update matching nodes
+        while (oldIndex < oldChildren.length && newIndex < newChildren.length) {
+            const oldChild = oldChildren[oldIndex];
+            const newChild = newChildren[newIndex];
+            
+            if (this.canReuseNode(oldChild, newChild, oldKeyMap, newKeyMap)) {
+                this.updateNode(dom, oldChild, newChild, oldIndex);
+                oldIndex++;
+                newIndex++;
+            } else {
+                break;
+            }
+        }
+        
+        // Phase 2: Handle remaining nodes
+        if (oldIndex === oldChildren.length) {
+            // Add new nodes
+            this.addNodes(dom, newChildren, newIndex, newChildren.length - 1);
+        } else if (newIndex === newChildren.length) {
+            // Remove old nodes
+            this.removeNodes(dom, oldIndex, oldChildren.length - 1);
+        } else {
+            // Reorder existing nodes
+            const oldLength = oldChildren.length;
+            const newLength = newChildren.length;
+            
+            if (oldLength === newLength) {
+                // Simple case: same length, just reorder
+                this.reorderNodes(dom, oldChildren, newChildren, oldKeyMap, newKeyMap);
+            } else {
+                // Complex case: different lengths
+                this.complexReorder(dom, oldChildren, newChildren, oldIndex, newIndex);
+            }
+        }
+    }
+    
+    createKeyMap(children) {
+        const keyMap = new Map();
+        children.forEach((child, index) => {
+            if (child && child.key !== null) {
+                keyMap.set(child.key, { child, index });
+            }
+        });
+        return keyMap;
+    }
+    
+    canReuseNode(oldChild, newChild, oldKeyMap, newKeyMap) {
+        if (!oldChild || !newChild) return false;
+        
+        // Check if both have keys
+        if (oldChild.key !== null && newChild.key !== null) {
+            return oldChild.key === newChild.key;
+        }
+        
+        // Check if types match
+        if (typeof oldChild !== typeof newChild) return false;
+        
+        if (typeof oldChild === 'object') {
+            return oldChild.tag === newChild.tag;
+        }
+        
+        return true;
+    }
+    
+    updateNode(dom, oldChild, newChild, index) {
+        if (typeof oldChild === 'string' || typeof oldChild === 'number') {
+            if (oldChild !== newChild) {
+                dom.childNodes[index].textContent = newChild;
+            }
+        } else if (oldChild && newChild) {
+            const childDOM = dom.childNodes[index];
+            
+            // Update properties
+            this.updateDOMProperties(childDOM, oldChild.props, newChild.props);
+            
+            // Update children recursively
+            this.updateChildren(childDOM, oldChild.children, newChild.children);
+        }
+    }
+    
+    addNodes(dom, children, startIndex, endIndex) {
+        for (let i = startIndex; i <= endIndex; i++) {
+            const childDOM = this.createDOMElement(children[i]);
+            dom.appendChild(childDOM);
+        }
+    }
+    
+    removeNodes(dom, startIndex, endIndex) {
+        for (let i = endIndex; i >= startIndex; i--) {
+            const childDOM = dom.childNodes[i];
+            this.recycleNode(childDOM);
+            dom.removeChild(childDOM);
+        }
+    }
+    
+    recycleNode(dom) {
+        // Add to pool for reuse
+        if (!this.nodePool.has(dom.tagName.toLowerCase())) {
+            this.nodePool.set(dom.tagName.toLowerCase(), []);
+        }
+        
+        const pool = this.nodePool.get(dom.tagName.toLowerCase());
+        if (pool.length < 10) { // Limit pool size
+            // Clean node before recycling
+            this.cleanNode(dom);
+            pool.push(dom);
+        }
+    }
+    
+    cleanNode(dom) {
+        // Remove event listeners
+        if (this.eventListeners.has(dom)) {
+            const listeners = this.eventListeners.get(dom);
+            Object.keys(listeners).forEach(eventType => {
+                dom.removeEventListener(eventType, listeners[eventType]);
+            });
+            this.eventListeners.delete(dom);
+        }
+        
+        // Clear attributes
+        while (dom.attributes.length > 0) {
+            dom.removeAttribute(dom.attributes[0].name);
+        }
+        
+        // Clear content
+        dom.textContent = '';
+    }
+    
+    reorderNodes(dom, oldChildren, newChildren, oldKeyMap, newKeyMap) {
+        const moves = [];
+        const removes = [];
+        const inserts = [];
+        
+        // Find moves and removes
+        oldChildren.forEach((oldChild, index) => {
+            if (oldChild && oldChild.key !== null) {
+                const newIndex = newChildren.findIndex(newChild => 
+                    newChild && newChild.key === oldChild.key
+                );
+                
+                if (newIndex === -1) {
+                    removes.push(index);
+                } else if (newIndex !== index) {
+                    moves.push({ from: index, to: newIndex });
+                }
+            }
+        });
+        
+        // Find inserts
+        newChildren.forEach((newChild, index) => {
+            if (newChild && newChild.key !== null) {
+                const oldIndex = oldChildren.findIndex(oldChild => 
+                    oldChild && oldChild.key === newChild.key
+                );
+                
+                if (oldIndex === -1) {
+                    inserts.push({ index, child: newChild });
+                }
+            }
+        });
+        
+        // Apply moves, removes, and inserts
+        this.applyDOMChanges(dom, moves, removes, inserts, newChildren);
+    }
+    
+    applyDOMChanges(dom, moves, removes, inserts, newChildren) {
+        // Remove nodes
+        removes.sort((a, b) => b - a); // Remove from back to front
+        removes.forEach(index => {
+            const childDOM = dom.childNodes[index];
+            this.recycleNode(childDOM);
+            dom.removeChild(childDOM);
+        });
+        
+        // Move nodes
+        moves.forEach(({ from, to }) => {
+            const childDOM = dom.childNodes[from];
+            dom.removeChild(childDOM);
+            
+            if (to >= dom.childNodes.length) {
+                dom.appendChild(childDOM);
+            } else {
+                dom.insertBefore(childDOM, dom.childNodes[to]);
+            }
+        });
+        
+        // Insert new nodes
+        inserts.forEach(({ index, child }) => {
+            const childDOM = this.createDOMElement(child);
+            
+            if (index >= dom.childNodes.length) {
+                dom.appendChild(childDOM);
+            } else {
+                dom.insertBefore(childDOM, dom.childNodes[index]);
+            }
+        });
+    }
+    
+    // Main render method
+    render(vnode, container) {
+        const dom = this.createDOMElement(vnode);
+        
+        if (container.firstChild) {
+            container.replaceChild(dom, container.firstChild);
+        } else {
+            container.appendChild(dom);
+        }
+        
+        return dom;
+    }
+    
+    // Performance monitoring
+    getPerformanceStats() {
+        return {
+            nodePoolSize: Array.from(this.nodePool.values()).reduce((sum, pool) => sum + pool.length, 0),
+            eventListenerCount: this.eventListeners.size
+        };
+    }
+}
+
+// Component system with lifecycle hooks
+class Component {
+    constructor(props) {
+        this.props = props;
+        this.state = {};
+        this._vdom = null;
+        this._dom = null;
+        this._pendingState = null;
+        this._callbacks = [];
+    }
+    
+    setState(partialState, callback) {
+        this._pendingState = { ...this._pendingState, ...partialState };
+        
+        if (callback) {
+            this._callbacks.push(callback);
+        }
+        
+        // Schedule update
+        if (!this._updateScheduled) {
+            this._updateScheduled = true;
+            Promise.resolve().then(() => this.update());
+        }
+    }
+    
+    async update() {
+        this._updateScheduled = false;
+        
+        // Apply pending state
+        if (this._pendingState) {
+            this.state = { ...this.state, ...this._pendingState };
+            this._pendingState = null;
+        }
+        
+        // Call lifecycle hooks
+        if (this.componentWillUpdate) {
+            this.componentWillUpdate(this.props, this.state);
+        }
+        
+        // Render new VDOM
+        const newVdom = this.render();
+        
+        // Update DOM
+        if (this._dom) {
+            virtualDOM.updateChildren(this._dom.parentNode, [this._vdom], [newVdom]);
+        }
+        
+        this._vdom = newVdom;
+        
+        // Call callbacks
+        this._callbacks.forEach(callback => callback());
+        this._callbacks = [];
+        
+        // Call lifecycle hooks
+        if (this.componentDidUpdate) {
+            this.componentDidUpdate(this.props, this.state);
+        }
+    }
+    
+    mount(container) {
+        this._vdom = this.render();
+        this._dom = virtualDOM.render(this._vdom, container);
+        
+        if (this.componentDidMount) {
+            this.componentDidMount();
+        }
+        
+        return this._dom;
+    }
+    
+    unmount() {
+        if (this.componentWillUnmount) {
+            this.componentWillUnmount();
+        }
+        
+        if (this._dom && this._dom.parentNode) {
+            this._dom.parentNode.removeChild(this._dom);
+        }
+    }
+}
+
+// Usage examples
+const virtualDOM = new OptimizedVirtualDOM();
+
+// JSX-like syntax helper
+const h = OptimizedVirtualDOM.createElement;
+
+// Create virtual nodes
+const oldVNode = h('div', { className: 'container' },
+    h('h1', {}, 'Hello Virtual DOM'),
+    h('p', {}, 'This is an optimized implementation'),
+    h('ul', {},
+        h('li', { key: '1' }, 'Item 1'),
+        h('li', { key: '2' }, 'Item 2'),
+        h('li', { key: '3' }, 'Item 3')
+    )
+);
+
+const newVNode = h('div', { className: 'container updated' },
+    h('h1', {}, 'Hello Optimized Virtual DOM'),
+    h('p', {}, 'This demonstrates efficient diffing'),
+    h('ul', {},
+        h('li', { key: '1' }, 'Item 1'),
+        h('li', { key: '3' }, 'Item 3'),
+        h('li', { key: '2' }, 'Item 2 Updated'),
+        h('li', { key: '4' }, 'Item 4')
+    )
+);
+
+// Performance test
+function performanceTest() {
+    const container = document.getElementById('app');
+    
+    console.time('Initial render');
+    virtualDOM.render(oldVNode, container);
+    console.timeEnd('Initial render');
+    
+    setTimeout(() => {
+        console.time('Update render');
+        virtualDOM.render(newVNode, container);
+        console.timeEnd('Update render');
+        
+        console.log('Performance stats:', virtualDOM.getPerformanceStats());
+    }, 1000);
+}
+
+// Example component
+class Counter extends Component {
+    constructor(props) {
+        super(props);
+        this.state = { count: 0 };
+    }
+    
+    increment() {
+        this.setState({ count: this.state.count + 1 });
+    }
+    
+    decrement() {
+        this.setState({ count: this.state.count - 1 });
+    }
+    
+    render() {
+        return h('div', { className: 'counter' },
+            h('h2', {}, `Count: ${this.state.count}`),
+            h('button', { onClick: () => this.increment() }, 'Increment'),
+            h('button', { onClick: () => this.decrement() }, 'Decrement')
+        );
+    }
+    
+    componentDidMount() {
+        console.log('Counter mounted');
+    }
+    
+    componentDidUpdate() {
+        console.log('Counter updated:', this.state.count);
+    }
+}
+
+// Mount component
+const counter = new Counter();
+counter.mount(document.getElementById('counter'));</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="debugging">
+            <h2>🐛 Debugging Challenges</h2>
+            
+            <div class="question">
+                <h3>Q8: Implement a JavaScript debugger with breakpoints and step execution</h3>
+                <div class="answer">
+                    <pre><code>class JavaScriptDebugger {
+    constructor() {
+        this.breakpoints = new Set();
+        this.callStack = [];
+        this.variables = new Map();
+        this.stepMode = null; // 'over', 'into', 'out'
+        this.paused = false;
+        this.currentLine = null;
+        this.sourceCode = '';
+        this.eventListeners = new Map();
+    }
+    
+    // Parse and prepare code for debugging
+    prepareCode(code) {
+        this.sourceCode = code;
+        const lines = code.split('\n');
+        
+        // Insert debugging statements
+        const instrumentedCode = lines.map((line, index) => {
+            const lineNumber = index + 1;
+            
+            // Skip empty lines and comments
+            if (line.trim() === '' || line.trim().startsWith('//')) {
+                return line;
+            }
+            
+            // Insert debug breakpoint
+            return `${line}\n__debugger.checkBreakpoint(${lineNumber}, '${line.replace(/'/g, "\\'")}');`;
+        }).join('\n');
+        
+        return instrumentedCode;
+    }
+    
+    // Set breakpoint at line number
+    setBreakpoint(lineNumber) {
+        this.breakpoints.add(lineNumber);
+        this.emit('breakpoint-set', { lineNumber });
+    }
+    
+    // Remove breakpoint
+    removeBreakpoint(lineNumber) {
+        this.breakpoints.delete(lineNumber);
+        this.emit('breakpoint-removed', { lineNumber });
+    }
+    
+    // Check if execution should pause
+    checkBreakpoint(lineNumber, sourceLine) {
+        this.currentLine = lineNumber;
+        
+        // Update variables tracking
+        this.updateVariables();
+        
+        // Check for breakpoints
+        if (this.breakpoints.has(lineNumber)) {
+            this.pause('breakpoint', { lineNumber, sourceLine });
+            return true;
+        }
+        
+        // Check for step mode
+        if (this.stepMode) {
+            this.pause('step', { lineNumber, sourceLine });
+            return true;
+        }
+        
+        this.emit('line-executed', { lineNumber, sourceLine });
+        return false;
+    }
+    
+    // Pause execution
+    pause(reason, data) {
+        this.paused = true;
+        this.emit('paused', { reason, ...data });
+    }
+    
+    // Resume execution
+    resume() {
+        this.paused = false;
+        this.stepMode = null;
+        this.emit('resumed');
+    }
+    
+    // Step over (execute next line in same function)
+    stepOver() {
+        if (!this.paused) return;
+        
+        this.stepMode = 'over';
+        this.paused = false;
+        this.emit('step-over');
+    }
+    
+    // Step into (enter function calls)
+    stepInto() {
+        if (!this.paused) return;
+        
+        this.stepMode = 'into';
+        this.paused = false;
+        this.emit('step-into');
+    }
+    
+    // Step out (exit current function)
+    stepOut() {
+        if (!this.paused) return;
+        
+        this.stepMode = 'out';
+        this.paused = false;
+        this.emit('step-out');
+    }
+    
+    // Update variables tracking
+    updateVariables() {
+        try {
+            // Capture current scope variables
+            const variables = this.captureVariables();
+            this.variables.set(this.currentLine, variables);
+            this.emit('variables-updated', { lineNumber: this.currentLine, variables });
+        } catch (error) {
+            console.error('Failed to capture variables:', error);
+        }
+    }
+    
+    // Capture variables from current scope
+    captureVariables() {
+        const variables = {};
+        
+        try {
+            // This is a simplified version - in reality, you'd need more sophisticated scope analysis
+            const localVariables = Object.keys(window).filter(key => 
+                !key.startsWith('_') && 
+                typeof window[key] !== 'function' &&
+                !['window', 'document', 'console', 'navigator'].includes(key)
+            );
+            
+            localVariables.forEach(key => {
+                try {
+                    variables[key] = {
+                        value: window[key],
+                        type: typeof window[key],
+                        writable: true
+                    };
+                } catch (e) {
+                    variables[key] = {
+                        value: '[Unable to access]',
+                        type: 'unknown',
+                        writable: false
+                    };
+                }
+            });
+        } catch (error) {
+            console.error('Error capturing variables:', error);
+        }
+        
+        return variables;
+    }
+    
+    // Evaluate expression in current context
+    evaluate(expression) {
+        try {
+            const result = eval(expression);
+            return {
+                value: result,
+                type: typeof result,
+                success: true
+            };
+        } catch (error) {
+            return {
+                value: error.message,
+                type: 'error',
+                success: false
+            };
+        }
+    }
+    
+    // Get call stack
+    getCallStack() {
+        return this.callStack.slice();
+    }
+    
+    // Get variables at specific line
+    getVariables(lineNumber = null) {
+        if (lineNumber) {
+            return this.variables.get(lineNumber) || {};
+        }
+        return this.variables.get(this.currentLine) || {};
+    }
+    
+    // Event system
+    on(event, callback) {
+        if (!this.eventListeners.has(event)) {
+            this.eventListeners.set(event, []);
+        }
+        this.eventListeners.get(event).push(callback);
+    }
+    
+    emit(event, data) {
+        if (this.eventListeners.has(event)) {
+            this.eventListeners.get(event).forEach(callback => {
+                try {
+                    callback(data);
+                } catch (error) {
+                    console.error(`Error in event listener for ${event}:`, error);
+                }
+            });
+        }
+    }
+    
+    // Clear all breakpoints
+    clearBreakpoints() {
+        this.breakpoints.clear();
+        this.emit('breakpoints-cleared');
+    }
+    
+    // Get all breakpoints
+    getBreakpoints() {
+        return Array.from(this.breakpoints);
+    }
+    
+    // Export debugging session
+    exportSession() {
+        return {
+            breakpoints: this.getBreakpoints(),
+            variables: Object.fromEntries(this.variables),
+            callStack: this.getCallStack(),
+            sourceCode: this.sourceCode
+        };
+    }
+    
+    // Import debugging session
+    importSession(session) {
+        this.breakpoints = new Set(session.breakpoints || []);
+        this.variables = new Map(Object.entries(session.variables || {}));
+        this.callStack = session.callStack || [];
+        this.sourceCode = session.sourceCode || '';
+        
+        this.emit('session-imported', session);
+    }
+}
+
+// Visual Debugger UI
+class DebuggerUI {
+    constructor(debugger, container) {
+        this.debugger = debugger;
+        this.container = container;
+        this.createUI();
+        this.bindEvents();
+    }
+    
+    createUI() {
+        this.container.innerHTML = `
+            <div class="debugger-ui">
+                <div class="debugger-toolbar">
+                    <button id="resume-btn" title="Resume (F8)">▶ Resume</button>
+                    <button id="step-over-btn" title="Step Over (F10)">→ Step Over</button>
+                    <button id="step-into-btn" title="Step Into (F11)">↘ Step Into</button>
+                    <button id="step-out-btn" title="Step Out (Shift+F11)">↖ Step Out</button>
+                    <button id="clear-breakpoints-btn" title="Clear All Breakpoints">🗑 Clear</button>
+                </div>
+                
+                <div class="debugger-content">
+                    <div class="code-editor">
+                        <div class="line-numbers"></div>
+                        <div class="code-content"></div>
+                    </div>
+                    
+                    <div class="debugger-sidebar">
+                        <div class="variables-panel">
+                            <h3>Variables</h3>
+                            <div class="variables-content"></div>
+                        </div>
+                        
+                        <div class="callstack-panel">
+                            <h3>Call Stack</h3>
+                            <div class="callstack-content"></div>
+                        </div>
+                        
+                        <div class="console-panel">
+                            <h3>Console</h3>
+                            <div class="console-content"></div>
+                            <div class="console-input">
+                                <input type="text" placeholder="Evaluate expression..." id="console-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="debugger-status">
+                    <span id="status-text">Ready</span>
+                </div>
+            </div>
+        `;
+        
+        this.elements = {
+            resumeBtn: document.getElementById('resume-btn'),
+            stepOverBtn: document.getElementById('step-over-btn'),
+            stepIntoBtn: document.getElementById('step-into-btn'),
+            stepOutBtn: document.getElementById('step-out-btn'),
+            clearBreakpointsBtn: document.getElementById('clear-breakpoints-btn'),
+            codeContent: document.querySelector('.code-content'),
+            lineNumbers: document.querySelector('.line-numbers'),
+            variablesContent: document.querySelector('.variables-content'),
+            callstackContent: document.querySelector('.callstack-content'),
+            consoleContent: document.querySelector('.console-content'),
+            consoleInput: document.getElementById('console-input'),
+            statusText: document.getElementById('status-text')
+        };
+    }
+    
+    bindEvents() {
+        // Toolbar buttons
+        this.elements.resumeBtn.addEventListener('click', () => this.debugger.resume());
+        this.elements.stepOverBtn.addEventListener('click', () => this.debugger.stepOver());
+        this.elements.stepIntoBtn.addEventListener('click', () => this.debugger.stepInto());
+        this.elements.stepOutBtn.addEventListener('click', () => this.debugger.stepOut());
+        this.elements.clearBreakpointsBtn.addEventListener('click', () => {
+            this.debugger.clearBreakpoints();
+            this.updateBreakpoints();
+        });
+        
+        // Console input
+        this.elements.consoleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.evaluateExpression(e.target.value);
+                e.target.value = '';
+            }
+        });
+        
+        // Debugger events
+        this.debugger.on('paused', (data) => this.onPaused(data));
+        this.debugger.on('resumed', () => this.onResumed());
+        this.debugger.on('variables-updated', (data) => this.updateVariables(data.variables));
+        this.debugger.on('breakpoint-set', (data) => this.updateBreakpoints());
+        this.debugger.on('breakpoint-removed', (data) => this.updateBreakpoints());
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F8') {
+                e.preventDefault();
+                this.debugger.resume();
+            } else if (e.key === 'F10') {
+                e.preventDefault();
+                this.debugger.stepOver();
+            } else if (e.key === 'F11') {
+                e.preventDefault();
+                this.debugger.stepInto();
+            } else if (e.key === 'F11' && e.shiftKey) {
+                e.preventDefault();
+                this.debugger.stepOut();
+            }
+        });
+    }
+    
+    loadCode(code) {
+        const lines = code.split('\n');
+        
+        // Update line numbers
+        this.elements.lineNumbers.innerHTML = lines.map((_, index) => 
+            `<div class="line-number" data-line="${index + 1}">${index + 1}</div>`
+        ).join('');
+        
+        // Update code content
+        this.elements.codeContent.innerHTML = lines.map((line, index) => 
+            `<div class="code-line" data-line="${index + 1}">${this.escapeHtml(line) || '&nbsp;'}</div>`
+        ).join('');
+        
+        // Add click handlers for breakpoints
+        this.elements.lineNumbers.addEventListener('click', (e) => {
+            if (e.target.classList.contains('line-number')) {
+                const lineNumber = parseInt(e.target.dataset.line);
+                this.toggleBreakpoint(lineNumber);
+            }
+        });
+    }
+    
+    toggleBreakpoint(lineNumber) {
+        if (this.debugger.breakpoints.has(lineNumber)) {
+            this.debugger.removeBreakpoint(lineNumber);
+        } else {
+            this.debugger.setBreakpoint(lineNumber);
+        }
+    }
+    
+    updateBreakpoints() {
+        // Update line numbers visual
+        document.querySelectorAll('.line-number').forEach(element => {
+            const lineNumber = parseInt(element.dataset.line);
+            element.classList.toggle('has-breakpoint', this.debugger.breakpoints.has(lineNumber));
+        });
+    }
+    
+    onPaused(data) {
+        this.elements.statusText.textContent = `Paused at line ${data.lineNumber} (${data.reason})`;
+        this.highlightLine(data.lineNumber);
+        this.updateVariables(this.debugger.getVariables());
+        this.updateCallStack();
+    }
+    
+    onResumed() {
+        this.elements.statusText.textContent = 'Running';
+        this.clearHighlight();
+    }
+    
+    highlightLine(lineNumber) {
+        this.clearHighlight();
+        const lineElement = document.querySelector(`.code-line[data-line="${lineNumber}"]`);
+        if (lineElement) {
+            lineElement.classList.add('current-line');
+            lineElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+    
+    clearHighlight() {
+        document.querySelectorAll('.current-line').forEach(element => {
+            element.classList.remove('current-line');
+        });
+    }
+    
+    updateVariables(variables) {
+        const html = Object.entries(variables).map(([name, info]) => `
+            <div class="variable">
+                <span class="variable-name">${name}</span>
+                <span class="variable-type">(${info.type})</span>
+                <span class="variable-value">${this.formatValue(info.value)}</span>
+            </div>
+        `).join('');
+        
+        this.elements.variablesContent.innerHTML = html || '<div class="no-variables">No variables</div>';
+    }
+    
+    updateCallStack() {
+        const callStack = this.debugger.getCallStack();
+        const html = callStack.map((frame, index) => `
+            <div class="stack-frame">
+                <span class="frame-index">${index}</span>
+                <span class="frame-function">${frame.function || 'anonymous'}</span>
+                <span class="frame-location">${frame.location || ''}</span>
+            </div>
+        `).join('');
+        
+        this.elements.callstackContent.innerHTML = html || '<div class="no-callstack">No call stack</div>';
+    }
+    
+    evaluateExpression(expression) {
+        const result = this.debugger.evaluate(expression);
+        
+        const output = document.createElement('div');
+        output.className = 'console-output';
+        output.innerHTML = `
+            <span class="console-prompt">></span>
+            <span class="console-expression">${this.escapeHtml(expression)}</span>
+            <br>
+            <span class="console-result">${this.formatValue(result.value)} (${result.type})</span>
+        `;
+        
+        this.elements.consoleContent.appendChild(output);
+        this.elements.consoleContent.scrollTop = this.elements.consoleContent.scrollHeight;
+    }
+    
+    formatValue(value) {
+        if (value === null) return 'null';
+        if (value === undefined) return 'undefined';
+        if (typeof value === 'string') return `"${value}"`;
+        if (typeof value === 'object') {
+            try {
+                return JSON.stringify(value, null, 2);
+            } catch {
+                return Object.prototype.toString.call(value);
+            }
+        }
+        return String(value);
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+}
+
+// Usage examples
+const debugger = new JavaScriptDebugger();
+const ui = new DebuggerUI(debugger, document.getElementById('debugger-container'));
+
+// Load and prepare code
+const sampleCode = `
+function fibonacci(n) {
+    if (n <= 1) return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+function calculateSum(arr) {
+    let sum = 0;
+    for (let i = 0; i < arr.length; i++) {
+        sum += arr[i];
+    }
+    return sum;
+}
+
+// Test functions
+const result1 = fibonacci(10);
+const result2 = calculateSum([1, 2, 3, 4, 5]);
+console.log('Results:', result1, result2);
+`;
+
+// Prepare code with debugging
+const instrumentedCode = debugger.prepareCode(sampleCode);
+
+// Load code in UI
+ui.loadCode(sampleCode);
+
+// Set some breakpoints
+debugger.setBreakpoint(2);
+debugger.setBreakpoint(7);
+debugger.setBreakpoint(15);
+
+// Execute the code (in a real scenario, this would be done in a controlled environment)
+// eval(instrumentedCode);
+
+// Add CSS styles for the debugger UI
+const debuggerStyles = `
+.debugger-ui {
+    font-family: 'Courier New', monospace;
+    height: 600px;
+    border: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+}
+
+.debugger-toolbar {
+    background: #f5f5f5;
+    padding: 8px;
+    border-bottom: 1px solid #ccc;
+    display: flex;
+    gap: 4px;
+}
+
+.debugger-toolbar button {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.debugger-toolbar button:hover {
+    background: #e0e0e0;
+}
+
+.debugger-content {
+    display: flex;
+    flex: 1;
+}
+
+.code-editor {
+    flex: 1;
+    display: flex;
+    border-right: 1px solid #ccc;
+}
+
+.line-numbers {
+    background: #f8f8f8;
+    border-right: 1px solid #ccc;
+    padding: 8px;
+    text-align: right;
+    user-select: none;
+}
+
+.line-number {
+    height: 20px;
+    cursor: pointer;
+}
+
+.line-number.has-breakpoint {
+    background: #ff6b6b;
+    color: white;
+}
+
+.code-content {
+    flex: 1;
+    padding: 8px;
+    white-space: pre;
+    overflow: auto;
+}
+
+.code-line {
+    height: 20px;
+}
+
+.code-line.current-line {
+    background: #fff3cd;
+}
+
+.debugger-sidebar {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.variables-panel, .callstack-panel, .console-panel {
+    border-bottom: 1px solid #ccc;
+    flex: 1;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+}
+
+.variables-panel h3, .callstack-panel h3, .console-panel h3 {
+    margin: 0;
+    padding: 8px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.variables-content, .callstack-content, .console-content {
+    flex: 1;
+    padding: 8px;
+    overflow: auto;
+    font-size: 12px;
+}
+
+.variable, .stack-frame {
+    margin-bottom: 4px;
+    padding: 2px 0;
+}
+
+.variable-name {
+    font-weight: bold;
+    color: #0066cc;
+}
+
+.variable-type {
+    color: #666;
+    font-style: italic;
+}
+
+.variable-value {
+    color: #333;
+}
+
+.console-input {
+    padding: 8px;
+    border-top: 1px solid #ccc;
+}
+
+.console-input input {
+    width: 100%;
+    padding: 4px;
+    border: 1px solid #ccc;
+    font-family: 'Courier New', monospace;
+}
+
+.console-output {
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+}
+
+.console-prompt {
+    color: #0066cc;
+    font-weight: bold;
+}
+
+.console-expression {
+    color: #333;
+}
+
+.console-result {
+    color: #008800;
+}
+
+.debugger-status {
+    padding: 8px;
+    background: #f8f8f8;
+    border-top: 1px solid #ccc;
+    font-size: 12px;
+}
+`;
+
+// Add styles to document
+const styleSheet = document.createElement('style');
+styleSheet.textContent = debuggerStyles;
+document.head.appendChild(styleSheet);</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 1: Center a Div - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q1-center-div.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 1️⃣ Center a Div (Horizontally + Vertically)</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>Create a div and center it perfectly in the page.</p>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li>Flexbox knowledge</li>
+                    <li>Modern CSS usage</li>
+                    <li>Understanding of viewport units</li>
+                    <li>Multiple centering methods</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>display: flex</code>, <code>justify-content</code>, <code>align-items</code>, <code>100vh</code></p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            <div class="demo-container">
+                <!-- Solution Implementation -->
+                <div class="center-container">
+                    <div class="centered-div">
+                        <h3>Perfectly Centered!</h3>
+                        <p>This div is centered both horizontally and vertically</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Method 1: Flexbox (Recommended)</h3>
+            <pre><code>.center-container {
+    display: flex;
+    justify-content: center;  /* Horizontal centering */
+    align-items: center;      /* Vertical centering */
+    height: 100vh;           /* Full viewport height */
+    background: #f0f0f0;
+}</code></pre>
+
+            <h3>Method 2: Grid (Modern Alternative)</h3>
+            <pre><code>.center-container {
+    display: grid;
+    place-items: center;     /* Shorthand for align-items & justify-items */
+    height: 100vh;
+    background: #f0f0f0;
+}</code></pre>
+
+            <h3>Method 3: Position Transform (Classic)</h3>
+            <pre><code>.center-container {
+    position: relative;
+    height: 100vh;
+    background: #f0f0f0;
+}
+
+.centered-div {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>Flexbox:</strong> <code>justify-content</code> controls horizontal alignment, <code>align-items</code> controls vertical alignment</li>
+                <li><strong>100vh:</strong> Viewport height unit ensures container takes full screen height</li>
+                <li><strong>Grid place-items:</strong> Modern shorthand for centering in both directions</li>
+                <li><strong>Transform:</strong> Percentage-based positioning relative to element's own dimensions</li>
+            </ul>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Always mention multiple methods - shows depth of knowledge</li>
+                <li>Explain browser compatibility considerations</li>
+                <li>Discuss when to use each method (flexbox for 1D, grid for 2D layouts)</li>
+                <li>Mention performance implications</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* Question 1: Center a Div Solution */
+
+.demo-container {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 400px;
+    position: relative;
+    background: #f8f9fa;
+}
+
+/* Solution Implementation */
+.center-container {
+    display: flex;
+    justify-content: center;  /* Horizontal centering */
+    align-items: center;      /* Vertical centering */
+    height: 100vh;           /* Full viewport height */
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: -2rem;            /* Compensate for demo container padding */
+}
+
+.centered-div {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    max-width: 300px;
+    transform: scale(0.8); /* Scale down for demo */
+}
+
+.centered-div h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.centered-div p {
+    color: #7f8c8d;
+    line-height: 1.6;
+}
+
+/* Alternative demonstrations */
+.alt-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.alt-method {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    height: 200px;
+    position: relative;
+    background: #f8f9fa;
+}
+
+/* Grid Method */
+.grid-center {
+    display: grid;
+    place-items: center;
+}
+
+/* Position Transform Method */
+.position-center {
+    position: relative;
+}
+
+.position-center .centered-div {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .centered-div {
+        transform: scale(0.7);
+        padding: 1.5rem;
+    }
+    
+    .alt-methods {
+        grid-template-columns: 1fr;
+    }
+}

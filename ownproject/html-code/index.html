@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Interview Questions (4+ Years Experience)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🚀 HTML Interview Questions</h1>
+        <p>Advanced concepts for 4+ years experience</p>
+    </header>
+
+    <nav class="question-nav">
+        <a href="#semantic-html">Semantic HTML</a>
+        <a href="#accessibility">Accessibility</a>
+        <a href="#performance">Performance</a>
+        <a href="#forms">Forms</a>
+        <a href="#modern-html">Modern HTML</a>
+    </nav>
+
+    <main>
+        <section id="semantic-html">
+            <h2>📋 Semantic HTML</h2>
+            
+            <div class="question">
+                <h3>Q1: Explain semantic HTML and its importance</h3>
+                <div class="answer">
+                    <p>Semantic HTML uses meaningful tags that describe content meaning:</p>
+                    <pre><code>&lt;article&gt;  &lt;!-- Independent content --&gt;
+&lt;section&gt; &lt;!-- Thematic grouping --&gt;
+&lt;nav&gt;     &lt;!-- Navigation links --&gt;
+&lt;aside&gt;   &lt;!-- Tangentially related --&gt;
+&lt;header&gt;  &lt;!-- Section header --&gt;
+&lt;footer&gt;  &lt;!-- Section footer --&gt;</code></pre>
+                    <p><strong>Benefits:</strong> SEO, accessibility, maintainability, readability</p>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q2: When would you use &lt;article&gt; vs &lt;section&gt;?</h3>
+                <div class="answer">
+                    <p><strong>&lt;article&gt;</strong> - Self-contained content that can stand alone</p>
+                    <p><strong>&lt;section&gt;</strong> - Thematic grouping of content</p>
+                    <pre><code>&lt;article&gt;
+    &lt;header&gt;&lt;h1&gt;Blog Post Title&lt;/h1&gt;&lt;/header&gt;
+    &lt;section&gt;&lt;h2&gt;Introduction&lt;/h2&gt;...&lt;/section&gt;
+    &lt;section&gt;&lt;h2&gt;Main Content&lt;/h2&gt;...&lt;/section&gt;
+&lt;/article&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="accessibility">
+            <h2>♿ Accessibility (a11y)</h2>
+            
+            <div class="question">
+                <h3>Q3: What are ARIA attributes and when to use them?</h3>
+                <div class="answer">
+                    <p>ARIA (Accessible Rich Internet Applications) enhances accessibility:</p>
+                    <pre><code>&lt;button aria-label="Close dialog" aria-expanded="false"&gt;
+&lt;div role="tabpanel" aria-labelledby="tab1"&gt;
+&lt;input aria-required="true" aria-describedby="help-text"&gt;
+&lt;ul role="menu" aria-activedescendant="item1"&gt;</code></pre>
+                    <p><strong>Use when:</strong> Native HTML insufficient, dynamic content, custom widgets</p>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q4: Explain semantic HTML for accessibility</h3>
+                <div class="answer">
+                    <pre><code>&lt;main role="main"&gt;           &lt;!-- Main content --&gt;
+&lt;nav aria-label="Main navigation"&gt;
+&lt;h1&gt;Page Title&lt;/h1&gt;         &lt;!-- Document outline --&gt;
+&lt;label for="email"&gt;Email:&lt;/label&gt; &lt;!-- Form associations --&gt;
+&lt;button type="submit"&gt;Submit&lt;/button&gt;</code></pre>
+                    <p><strong>Benefits:</strong> Screen reader support, keyboard navigation, SEO</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="performance">
+            <h2>⚡ Performance</h2>
+            
+            <div class="question">
+                <h3>Q5: How to optimize HTML for performance?</h3>
+                <div class="answer">
+                    <ul>
+                        <li><strong>Minimize DOM size</strong> - Remove unnecessary elements</li>
+                        <li><strong>Lazy loading</strong> - <code>loading="lazy"</code> for images</li>
+                        <li><strong>Resource hints</strong> - preload, prefetch, preconnect</li>
+                        <li><strong>Critical CSS</strong> - Inline critical styles</li>
+                    </ul>
+                    <pre><code>&lt;link rel="preload" href="critical.css" as="style"&gt;
+&lt;link rel="prefetch" href="next-page.html"&gt;
+&lt;img loading="lazy" src="image.jpg" alt="Description"&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q6: Explain resource loading priorities</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- High priority --&gt;
+&lt;link rel="preload" href="font.woff2" as="font" crossorigin&gt;
+
+&lt;!-- Medium priority --&gt;
+&lt;link rel="prefetch" href="next-page.js"&gt;
+
+&lt;!-- Low priority --&gt;
+&lt;img loading="lazy" src="heavy-image.jpg"&gt;</code></pre>
+                    <p><strong>Order:</strong> CSS → fonts → critical JS → images → non-critical JS</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="forms">
+            <h2>📝 Forms</h2>
+            
+            <div class="question">
+                <h3>Q7: Modern form validation attributes</h3>
+                <div class="answer">
+                    <pre><code>&lt;form novalidate&gt;
+    &lt;input type="email" required placeholder="Email"&gt;
+    &lt;input type="password" minlength="8" pattern=".{8,}"&gt;
+    &lt;input type="number" min="1" max="100" step="1"&gt;
+    &lt;input type="tel" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"&gt;
+    &lt;textarea maxlength="500" required&gt;&lt;/textarea&gt;
+    &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q8: File upload with progress</h3>
+                <div class="answer">
+                    <pre><code>&lt;input type="file" 
+       id="fileUpload" 
+       accept="image/*,.pdf" 
+       multiple&gt;
+&lt;progress id="uploadProgress" max="100" value="0"&gt;&lt;/progress&gt;
+&lt;output id="fileInfo"&gt;&lt;/output&gt;</code></pre>
+                    <p><strong>Features:</strong> File type validation, multiple files, progress tracking</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="modern-html">
+            <h2>🔥 Modern HTML5</h2>
+            
+            <div class="question">
+                <h3>Q9: HTML5 semantic elements and their use cases</h3>
+                <div class="answer">
+                    <pre><code>&lt;header&gt;    &lt;!-- Page/section header --&gt;
+&lt;nav&gt;        &lt;!-- Navigation --&gt;
+&lt;main&gt;       &lt;!-- Main content --&gt;
+&lt;article&gt;    &lt;!-- Self-contained content --&gt;
+&lt;section&gt;    &lt;!-- Content sections --&gt;
+&lt;aside&gt;      &lt;!-- Sidebar content --&gt;
+&lt;footer&gt;     &lt;!-- Page/section footer --&gt;
+&lt;figure&gt;     &lt;!-- Images with captions --&gt;
+&lt;details&gt;    &lt;!-- Expandable content --&gt;
+&lt;dialog&gt;     &lt;!-- Modal dialogs --&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q10: Web Components and Custom Elements</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- Custom element usage --&gt;
+&lt;my-card title="Card Title"&gt;
+    &lt;p&gt;Card content here&lt;/p&gt;
+&lt;/my-card&gt;
+
+&lt;!-- Shadow DOM encapsulation --&gt;
+&lt;template id="card-template"&gt;
+    &lt;style&gt;
+        .card { border: 1px solid #ccc; padding: 1rem; }
+    &lt;/style&gt;
+    &lt;div class="card"&gt;
+        &lt;h3 id="title"&gt;&lt;/h3&gt;
+        &lt;slot&gt;&lt;/slot&gt;
+    &lt;/div&gt;
+&lt;/template&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

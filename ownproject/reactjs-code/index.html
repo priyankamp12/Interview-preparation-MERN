@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React.js Interview Questions (Scratch to Advanced)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>⚛️ React.js Interview Questions</h1>
+        <p>From fundamentals to advanced concepts with coding solutions</p>
+    </header>
+
+    <nav class="question-nav">
+        <a href="#fundamentals">Fundamentals</a>
+        <a href="#hooks">React Hooks</a>
+        <a href="#state-management">State Management</a>
+        <a href="#performance">Performance</a>
+        <a href="#patterns">Design Patterns</a>
+        <a href="#advanced">Advanced Topics</a>
+    </nav>
+
+    <main>
+        <section id="fundamentals">
+            <h2>🎯 React Fundamentals</h2>
+            
+            <div class="question">
+                <h3>Q1: Create a React component from scratch without JSX</h3>
+                <div class="answer">
+                    <pre><code>// Creating React component without JSX
+function createElement(type, props, ...children) {
+    return {
+        type,
+        props: {
+            ...props,
+            children: children.map(child => 
+                typeof child === 'object' ? child : child.toString()
+            )
+        }
+    };
+}
+
+// Simple render function
+function render(element, container) {
+    const domElement = element.type === 'TEXT_ELEMENT' 
+        ? document.createTextNode('')
+        : document.createElement(element.type);
+    
+    const isProperty = key => key !== 'children';
+    
+    Object.keys(element.props)
+        .filter(isProperty)
+        .forEach(name => {
+            domElement[name] = element.props[name];
+        });
+    
+    element.props.children.forEach(child => {
+        render(child, domElement);
+    });
+    
+    container.appendChild(domElement);
+}
+
+// Component without JSX
+const HelloComponent = {
+    type: 'div',
+    props: {
+        className: 'hello',
+        children: [
+            { type: 'h1', props: { children: ['Hello World'] } },
+            { type: 'p', props: { children: ['This is created without JSX'] } }
+        ]
+    }
+};
+
+// Usage
+const container = document.getElementById('root');
+render(HelloComponent, container);
+
+// Functional component approach
+function Welcome(props) {
+    return createElement('div', 
+        { className: 'welcome' },
+        createElement('h1', null, `Hello ${props.name}`),
+        createElement('p', null, 'Welcome to React without JSX')
+    );
+}
+
+// Class component approach
+class Counter {
+    constructor(props) {
+        this.props = props;
+        this.state = { count: 0 };
+    }
+    
+    setState(newState) {
+        this.state = { ...this.state, ...newState };
+        updateComponent(this);
+    }
+    
+    increment() {
+        this.setState({ count: this.state.count + 1 });
+    }
+    
+    render() {
+        return createElement('div', null,
+            createElement('h2', null, `Count: ${this.state.count}`),
+            createElement('button', 
+                { onclick: () => this.increment() }, 
+                'Increment'
+            )
+        );
+    }
+}
+
+// Component registry and update system
+const componentRegistry = new WeakMap();
+
+function updateComponent(component) {
+    const container = componentRegistry.get(component);
+    if (container) {
+        container.innerHTML = '';
+        render(component.render(), container);
+    }
+}
+
+function mountComponent(component, container) {
+    componentRegistry.set(component, container);
+    render(component.render(), container);
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q2: Implement Virtual DOM diffing algorithm</h3>
+                <div class="answer">
+                    <pre><code>// Virtual DOM Node
+class VNode {
+    constructor(tag, props, children) {
+        this.tag = tag;
+        this.props = props || {};
+        this.children = children || [];
+        this.key = props?.key || null;
+    }
+}
+
+// Diffing algorithm
+function diff(oldVNode, newVNode) {
+    const patches = [];
+    
+    // Node type changed - replace entire node
+    if (!oldVNode && newVNode) {
+        patches.push({ type: 'CREATE', vnode: newVNode });
+        return patches;
+    }
+    
+    if (oldVNode && !newVNode) {
+        patches.push({ type: 'REMOVE', vnode: oldVNode });
+        return patches;
+    }
+    
+    if (oldVNode.tag !== newVNode.tag) {
+        patches.push({ type: 'REPLACE', oldVNode, newVNode });
+        return patches;
+    }
+    
+    // Compare props
+    const propPatches = diffProps(oldVNode.props, newVNode.props);
+    if (propPatches.length > 0) {
+        patches.push({ type: 'PROPS', patches: propPatches });
+    }
+    
+    // Compare children
+    const childPatches = diffChildren(oldVNode.children, newVNode.children);
+    patches.push(...childPatches);
+    
+    return patches;
+}
+
+function diffProps(oldProps, newProps) {
+    const patches = [];
+    const allKeys = new Set([...Object.keys(oldProps), ...Object.keys(newProps)]);
+    
+    allKeys.forEach(key => {
+        const oldValue = oldProps[key];
+        const newValue = newProps[key];
+        
+        if (oldValue !== newValue) {
+            if (newValue === undefined) {
+                patches.push({ type: 'REMOVE_PROP', key });
+            } else {
+                patches.push({ type: 'SET_PROP', key, value: newValue });
+            }
+        }
+    });
+    
+    return patches;
+}
+
+function diffChildren(oldChildren, newChildren) {
+    const patches = [];
+    const maxLength = Math.max(oldChildren.length, newChildren.length);
+    
+    for (let i = 0; i < maxLength; i++) {
+        const oldChild = oldChildren[i];
+        const newChild = newChildren[i];
+        
+        const childPatches = diff(oldChild, newChild);
+        if (childPatches.length > 0) {
+            patches.push({ type: 'CHILD', index: i, patches: childPatches });
+        }
+    }
+    
+    return patches;
+}
+
+// Apply patches to DOM
+function patch(parent, patches) {
+    patches.forEach(patch => {
+        switch (patch.type) {
+            case 'CREATE':
+                const newElement = createElement(patch.vnode);
+                parent.appendChild(newElement);
+                break;
+                
+            case 'REMOVE':
+                parent.removeChild(parent.childNodes[findChildIndex(parent, patch.vnode)]);
+                break;
+                
+            case 'REPLACE':
+                const replacement = createElement(patch.newVNode);
+                parent.replaceChild(
+                    replacement, 
+                    parent.childNodes[findChildIndex(parent, patch.oldVNode)]
+                );
+                break;
+                
+            case 'PROPS':
+                const element = parent.childNodes[findChildIndex(parent, patches.vnode)];
+                patch.patches.forEach(propPatch => {
+                    if (propPatch.type === 'SET_PROP') {
+                        element.setAttribute(propPatch.key, propPatch.value);
+                    } else {
+                        element.removeAttribute(propPatch.key);
+                    }
+                });
+                break;
+                
+            case 'CHILD':
+                const childElement = parent.childNodes[patch.index];
+                if (childElement) {
+                    patch(childElement, patch.patches);
+                }
+                break;
+        }
+    });
+}
+
+// Key-based reconciliation for lists
+function reconcileChildren(oldChildren, newChildren) {
+    const keyedOld = new Map();
+    const keyedNew = new Map();
+    
+    // Group by keys
+    oldChildren.forEach((child, index) => {
+        if (child.key) keyedOld.set(child.key, { child, index });
+    });
+    
+    newChildren.forEach((child, index) => {
+        if (child.key) keyedNew.set(child.key, { child, index });
+    });
+    
+    const moves = [];
+    const removes = [];
+    const updates = [];
+    
+    // Find moves and updates
+    keyedOld.forEach(({ child: oldChild, index: oldIndex }, key) => {
+        if (keyedNew.has(key)) {
+            const { child: newChild, index: newIndex } = keyedNew.get(key);
+            if (oldIndex !== newIndex) {
+                moves.push({ from: oldIndex, to: newIndex, vnode: newChild });
+            }
+            updates.push({ oldVNode: oldChild, newVNode: newChild, index: oldIndex });
+        } else {
+            removes.push({ index: oldIndex, vnode: oldChild });
+        }
+    });
+    
+    // Find inserts
+    keyedNew.forEach(({ child: newChild, index }, key) => {
+        if (!keyedOld.has(key)) {
+            moves.push({ from: null, to: index, vnode: newChild });
+        }
+    });
+    
+    return { moves, removes, updates };
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="hooks">
+            <h2>🎣 React Hooks</h2>
+            
+            <div class="question">
+                <h3>Q3: Implement useState and useEffect hooks from scratch</h3>
+                <div class="answer">
+                    <pre><code>// Simple React implementation with hooks
+let hooks = [];
+let currentHookIndex = 0;
+let currentComponent = null;
+
+// useState implementation
+function useState(initialValue) {
+    const hookIndex = currentHookIndex++;
+    
+    // Initialize hook if it doesn't exist
+    if (hooks[hookIndex] === undefined) {
+        hooks[hookIndex] = {
+            value: typeof initialValue === 'function' ? initialValue() : initialValue,
+            queue: []
+        };
+    }
+    
+    const hook = hooks[hookIndex];
+    
+    // Process updates from queue
+    while (hook.queue.length > 0) {
+        const update = hook.queue.shift();
+        hook.value = typeof update === 'function' ? update(hook.value) : update;
+    }
+    
+    // Create setState function
+    const setState = (newValue) => {
+        hook.queue.push(newValue);
+        scheduleUpdate();
+    };
+    
+    return [hook.value, setState];
+}
+
+// useEffect implementation
+function useEffect(callback, dependencies) {
+    const hookIndex = currentHookIndex++;
+    
+    // Initialize hook if it doesn't exist
+    if (hooks[hookIndex] === undefined) {
+        hooks[hookIndex] = {
+            dependencies: undefined,
+            cleanup: undefined
+        };
+    }
+    
+    const hook = hooks[hookIndex];
+    const hasChanged = !dependencies || 
+        !hook.dependencies || 
+        !dependencies.every((dep, i) => dep === hook.dependencies[i]);
+    
+    if (hasChanged) {
+        // Run cleanup if it exists
+        if (hook.cleanup) {
+            hook.cleanup();
+        }
+        
+        // Schedule effect
+        scheduleEffect(() => {
+            const cleanup = callback();
+            hook.cleanup = cleanup;
+        });
+        
+        hook.dependencies = dependencies;
+    }
+}
+
+// useReducer implementation
+function useReducer(reducer, initialState) {
+    const hookIndex = currentHookIndex++;
+    
+    if (hooks[hookIndex] === undefined) {
+        hooks[hookIndex] = {
+            state: initialState,
+            queue: []
+        };
+    }
+    
+    const hook = hooks[hookIndex];
+    
+    // Process actions from queue
+    while (hook.queue.length > 0) {
+        const action = hook.queue.shift();
+        hook.state = reducer(hook.state, action);
+    }
+    
+    const dispatch = (action) => {
+        hook.queue.push(action);
+        scheduleUpdate();
+    };
+    
+    return [hook.state, dispatch];
+}
+
+// useContext implementation
+function useContext(context) {
+    const providerValue = context.currentValue;
+    if (providerValue === undefined) {
+        throw new Error('useContext must be used within a Provider');
+    }
+    return providerValue;
+}
+
+// Context creation
+function createContext(defaultValue) {
+    const context = {
+        currentValue: defaultValue,
+        Provider: ({ value, children }) => {
+            context.currentValue = value;
+            return children;
+        }
+    };
+    return context;
+}
+
+// useRef implementation
+function useRef(initialValue) {
+    const hookIndex = currentHookIndex++;
+    
+    if (hooks[hookIndex] === undefined) {
+        hooks[hookIndex] = { current: initialValue };
+    }
+    
+    return hooks[hookIndex];
+}
+
+// useMemo implementation
+function useMemo(factory, dependencies) {
+    const hookIndex = currentHookIndex++;
+    
+    if (hooks[hookIndex] === undefined) {
+        hooks[hookIndex] = {
+            value: factory(),
+            dependencies
+        };
+    } else {
+        const hook = hooks[hookIndex];
+        const hasChanged = !dependencies || 
+            !dependencies.every((dep, i) => dep === hook.dependencies[i]);
+        
+        if (hasChanged) {
+            hook.value = factory();
+            hook.dependencies = dependencies;
+        }
+    }
+    
+    return hooks[hookIndex].value;
+}
+
+// useCallback implementation
+function useCallback(callback, dependencies) {
+    return useMemo(() => callback, dependencies);
+}
+
+// Custom hook example
+function useCounter(initialValue = 0) {
+    const [count, setCount] = useState(initialValue);
+    
+    const increment = useCallback(() => {
+        setCount(c => c + 1);
+    }, []);
+    
+    const decrement = useCallback(() => {
+        setCount(c => c - 1);
+    }, []);
+    
+    const reset = useCallback(() => {
+        setCount(initialValue);
+    }, [initialValue]);
+    
+    return { count, increment, decrement, reset };
+}
+
+// Custom hook for API calls
+function useApi(url) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    
+    useEffect(() => {
+        let cancelled = false;
+        
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const result = await response.json();
+                if (!cancelled) {
+                    setData(result);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(err.message);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+        
+        fetchData();
+        
+        return () => {
+            cancelled = true;
+        };
+    }, [url]);
+    
+    return { data, loading, error };
+}
+
+// Update scheduling
+let isUpdateScheduled = false;
+
+function scheduleUpdate() {
+    if (!isUpdateScheduled) {
+        isUpdateScheduled = true;
+        Promise.resolve().then(() => {
+            isUpdateScheduled = false;
+            performUpdate();
+        });
+    }
+}
+
+let effectQueue = [];
+
+function scheduleEffect(fn) {
+    effectQueue.push(fn);
+}
+
+function performUpdate() {
+    if (currentComponent) {
+        // Reset hook index for new render
+        currentHookIndex = 0;
+        
+        // Re-render component
+        const newElement = currentComponent.render();
+        const container = document.getElementById('root');
+        
+        // Simple DOM update (in real React, this would be much more complex)
+        container.innerHTML = '';
+        container.appendChild(createElement(newElement));
+        
+        // Run effects after render
+        effectQueue.forEach(effect => effect());
+        effectQueue = [];
+    }
+}
+
+// Component function wrapper
+function createComponent(fn) {
+    return function Component(props) {
+        currentComponent = { render: () => fn(props) };
+        currentHookIndex = 0;
+        return currentComponent.render();
+    };
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q4: Build custom hooks for complex state management</h3>
+                <div class="answer">
+                    <pre><code>// Custom hook for local storage
+function useLocalStorage(key, initialValue) {
+    const [storedValue, setStoredValue] = useState(() => {
+        try {
+            const item = window.localStorage.getItem(key);
+            return item ? JSON.parse(item) : initialValue;
+        } catch (error) {
+            console.error('Error reading localStorage:', error);
+            return initialValue;
+        }
+    });
+    
+    const setValue = (value) => {
+        try {
+            const valueToStore = value instanceof Function ? value(storedValue) : value;
+            setStoredValue(valueToStore);
+            window.localStorage.setItem(key, JSON.stringify(valueToStore));
+        } catch (error) {
+            console.error('Error setting localStorage:', error);
+        }
+    };
+    
+    return [storedValue, setValue];
+}
+
+// Custom hook for debounced values
+function useDebounce(value, delay) {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+    
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedValue(value);
+        }, delay);
+        
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [value, delay]);
+    
+    return debouncedValue;
+}
+
+// Custom hook for window size
+function useWindowSize() {
+    const [windowSize, setWindowSize] = useState({
+        width: window.innerWidth,
+        height: window.innerHeight
+    });
+    
+    useEffect(() => {
+        const handleResize = () => {
+            setWindowSize({
+                width: window.innerWidth,
+                height: window.innerHeight
+            });
+        };
+        
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+    
+    return windowSize;
+}
+
+// Custom hook for previous value
+function usePrevious(value) {
+    const ref = useRef();
+    useEffect(() => {
+        ref.current = value;
+    });
+    return ref.current;
+}
+
+// Custom hook for async operations
+function useAsync(asyncFn, dependencies = []) {
+    const [state, setState] = useState({
+        data: null,
+        loading: true,
+        error: null
+    });
+    
+    useEffect(() => {
+        let isCancelled = false;
+        
+        const runAsync = async () => {
+            setState({ data: null, loading: true, error: null });
+            
+            try {
+                const result = await asyncFn();
+                if (!isCancelled) {
+                    setState({ data: result, loading: false, error: null });
+                }
+            } catch (error) {
+                if (!isCancelled) {
+                    setState({ data: null, loading: false, error });
+                }
+            }
+        };
+        
+        runAsync();
+        
+        return () => {
+            isCancelled = true;
+        };
+    }, dependencies);
+    
+    return state;
+}
+
+// Custom hook for form handling
+function useForm(initialValues, validationSchema) {
+    const [values, setValues] = useState(initialValues);
+    const [errors, setErrors] = useState({});
+    const [touched, setTouched] = useState({});
+    
+    const setValue = useCallback((name, value) => {
+        setValues(prev => ({ ...prev, [name]: value }));
+    }, []);
+    
+    const setError = useCallback((name, error) => {
+        setErrors(prev => ({ ...prev, [name]: error }));
+    }, []);
+    
+    const setTouched = useCallback((name, touched) => {
+        setTouched(prev => ({ ...prev, [name]: touched }));
+    }, []);
+    
+    const handleChange = useCallback((event) => {
+        const { name, value, type, checked } = event.target;
+        const fieldValue = type === 'checkbox' ? checked : value;
+        
+        setValue(name, fieldValue);
+        
+        if (touched[name] && validationSchema) {
+            const error = validationSchema[name] ? validationSchema[name](fieldValue) : null;
+            setError(name, error);
+        }
+    }, [setValue, setError, touched, validationSchema]);
+    
+    const handleBlur = useCallback((event) => {
+        const { name, value } = event.target;
+        setTouched(name, true);
+        
+        if (validationSchema && validationSchema[name]) {
+            const error = validationSchema[name](value);
+            setError(name, error);
+        }
+    }, [setTouched, setError, validationSchema]);
+    
+    const validate = useCallback(() => {
+        const newErrors = {};
+        let isValid = true;
+        
+        Object.keys(validationSchema || {}).forEach(key => {
+            const error = validationSchema[key](values[key]);
+            if (error) {
+                newErrors[key] = error;
+                isValid = false;
+            }
+        });
+        
+        setErrors(newErrors);
+        return isValid;
+    }, [values, validationSchema]);
+    
+    const reset = useCallback(() => {
+        setValues(initialValues);
+        setErrors({});
+        setTouched({});
+    }, [initialValues]);
+    
+    return {
+        values,
+        errors,
+        touched,
+        handleChange,
+        handleBlur,
+        validate,
+        reset,
+        setValue,
+        setError,
+        setTouched
+    };
+}
+
+// Custom hook for infinite scrolling
+function useInfiniteScroll(fetchMore, hasMore) {
+    const [loading, setLoading] = useState(false);
+    const [page, setPage] = useState(1);
+    
+    const handleScroll = useCallback(() => {
+        if (loading || !hasMore) return;
+        
+        const { scrollTop, clientHeight, scrollHeight } = document.documentElement;
+        
+        if (scrollTop + clientHeight >= scrollHeight - 100) {
+            setLoading(true);
+            fetchMore(page + 1).then(() => {
+                setPage(prev => prev + 1);
+                setLoading(false);
+            });
+        }
+    }, [loading, hasMore, page, fetchMore]);
+    
+    useEffect(() => {
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [handleScroll]);
+    
+    return { loading, page };
+}
+
+// Custom hook for permissions
+function usePermissions() {
+    const [permissions, setPermissions] = useState({});
+    
+    useEffect(() => {
+        const checkPermissions = async () => {
+            const permissionNames = ['camera', 'microphone', 'geolocation', 'notifications'];
+            
+            const results = await Promise.all(
+                permissionNames.map(async (name) => {
+                    try {
+                        const status = await navigator.permissions.query({ name });
+                        return [name, status.state];
+                    } catch {
+                        return [name, 'prompt'];
+                    }
+                })
+            );
+            
+            setPermissions(Object.fromEntries(results));
+        };
+        
+        checkPermissions();
+    }, []);
+    
+    const requestPermission = useCallback(async (permission) => {
+        try {
+            const result = await navigator.permissions.request({ name: permission });
+            setPermissions(prev => ({ ...prev, [permission]: result.state }));
+            return result.state;
+        } catch (error) {
+            console.error('Permission request failed:', error);
+            return 'denied';
+        }
+    }, []);
+    
+    return { permissions, requestPermission };
+}
+
+// Usage examples
+function MyComponent() {
+    const [name, setName] = useLocalStorage('name', 'Guest');
+    const debouncedName = useDebounce(name, 500);
+    const { width, height } = useWindowSize();
+    const previousName = usePrevious(name);
+    
+    const { data, loading, error } = useAsync(
+        () => fetch(`https://api.example.com/user/${debouncedName}`).then(r => r.json()),
+        [debouncedName]
+    );
+    
+    const {
+        values,
+        errors,
+        touched,
+        handleChange,
+        handleBlur,
+        validate,
+        reset
+    } = useForm(
+        { email: '', password: '' },
+        {
+            email: (value) => !value ? 'Email is required' : 
+                   !/\\S+@\\S+\\.\\S+/.test(value) ? 'Invalid email' : null,
+            password: (value) => !value ? 'Password is required' :
+                         value.length < 6 ? 'Password must be at least 6 characters' : null
+        }
+    );
+    
+    return (
+        <div>
+            <h1>Hello, {name}!</h1>
+            <p>Window: {width}x{height}</p>
+            <p>Previous name: {previousName}</p>
+            
+            <input
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                name="email"
+                placeholder="Email"
+            />
+            {errors.email && touched.email && <span>{errors.email}</span>}
+            
+            <input
+                type="password"
+                value={values.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                name="password"
+                placeholder="Password"
+            />
+            {errors.password && touched.password && <span>{errors.password}</span>}
+        </div>
+    );
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="state-management">
+            <h2>🗄️ State Management</h2>
+            
+            <div class="question">
+                <h3>Q5: Implement Redux from scratch with React integration</h3>
+                <div class="answer">
+                    <pre><code>// Simple Redux implementation
+function createStore(reducer, initialState, enhancer) {
+    let state = initialState;
+    let listeners = [];
+    let isDispatching = false;
+    
+    if (enhancer) {
+        return enhancer(createStore)(reducer, initialState);
+    }
+    
+    function getState() {
+        if (isDispatching) {
+            throw new Error('You may not call store.getState() while the reducer is executing');
+        }
+        return state;
+    }
+    
+    function dispatch(action) {
+        if (!isPlainObject(action)) {
+            throw new Error('Actions must be plain objects');
+        }
+        
+        if (typeof action.type === 'undefined') {
+            throw new Error('Actions may not have an undefined "type" property');
+        }
+        
+        if (isDispatching) {
+            throw new Error('Reducers may not dispatch actions');
+        }
+        
+        try {
+            isDispatching = true;
+            state = reducer(state, action);
+        } finally {
+            isDispatching = false;
+        }
+        
+        listeners.forEach(listener => listener());
+        return action;
+    }
+    
+    function subscribe(listener) {
+        if (typeof listener !== 'function') {
+            throw new Error('Expected the listener to be a function');
+        }
+        
+        if (isDispatching) {
+            throw new Error('You may not call store.subscribe() while the reducer is executing');
+        }
+        
+        let isSubscribed = true;
+        
+        listeners.push(listener);
+        
+        return function unsubscribe() {
+            if (!isSubscribed) {
+                return;
+            }
+            
+            if (isDispatching) {
+                throw new Error('You may not unsubscribe from a store listener while the reducer is executing');
+            }
+            
+            isSubscribed = false;
+            const index = listeners.indexOf(listener);
+            listeners.splice(index, 1);
+        };
+    }
+    
+    function replaceReducer(nextReducer) {
+        if (typeof nextReducer !== 'function') {
+            throw new Error('Expected the nextReducer to be a function');
+        }
+        
+        reducer = nextReducer;
+        dispatch({ type: '@@redux/INIT' });
+    }
+    
+    dispatch({ type: '@@redux/INIT' });
+    
+    return {
+        getState,
+        dispatch,
+        subscribe,
+        replaceReducer
+    };
+}
+
+// Action creator utilities
+function bindActionCreators(actionCreators, dispatch) {
+    const boundActionCreators = {};
+    
+    Object.keys(actionCreators).forEach(key => {
+        const actionCreator = actionCreators[key];
+        if (typeof actionCreator === 'function') {
+            boundActionCreators[key] = (...args) => dispatch(actionCreator(...args));
+        }
+    });
+    
+    return boundActionCreators;
+}
+
+function combineReducers(reducers) {
+    const reducerKeys = Object.keys(reducers);
+    const finalReducers = {};
+    
+    reducerKeys.forEach(key => {
+        if (typeof reducers[key] === 'function') {
+            finalReducers[key] = reducers[key];
+        }
+    });
+    
+    const finalReducerKeys = Object.keys(finalReducers);
+    
+    return function combination(state = {}, action) {
+        let hasChanged = false;
+        const nextState = {};
+        
+        for (let i = 0; i < finalReducerKeys.length; i++) {
+            const key = finalReducerKeys[i];
+            const reducer = finalReducers[key];
+            const previousStateForKey = state[key];
+            const nextStateForKey = reducer(previousStateForKey, action);
+            
+            nextState[key] = nextStateForKey;
+            hasChanged = hasChanged || nextStateForKey !== previousStateForKey;
+        }
+        
+        return hasChanged ? nextState : state;
+    };
+}
+
+// Middleware system
+function applyMiddleware(...middlewares) {
+    return (createStore) => (reducer, initialState) => {
+        const store = createStore(reducer, initialState);
+        let dispatch = store.dispatch;
+        
+        const middlewareAPI = {
+            getState: store.getState,
+            dispatch: (action) => dispatch(action)
+        };
+        
+        const chain = middlewares.map(middleware => middleware(middlewareAPI));
+        dispatch = compose(...chain)(store.dispatch);
+        
+        return {
+            ...store,
+            dispatch
+        };
+    };
+}
+
+function compose(...funcs) {
+    if (funcs.length === 0) {
+        return arg => arg;
+    }
+    
+    if (funcs.length === 1) {
+        return funcs[0];
+    }
+    
+    return funcs.reduce((a, b) => (...args) => a(b(...args)));
+}
+
+// Common middlewares
+const thunkMiddleware = ({ dispatch, getState }) => next => action => {
+    if (typeof action === 'function') {
+        return action(dispatch, getState);
+    }
+    return next(action);
+};
+
+const loggerMiddleware = ({ getState }) => next => action => {
+    console.log('dispatching', action);
+    const result = next(action);
+    console.log('next state', getState());
+    return result;
+};
+
+// React Redux integration
+const ReactReduxContext = React.createContext(null);
+
+function Provider({ store, children }) {
+    return (
+        <ReactReduxContext.Provider value={store}>
+            {children}
+        </ReactReduxContext.Provider>
+    );
+}
+
+function useSelector(selector, equalityFn = shallowEqual) {
+    const store = useContext(ReactReduxContext);
+    const [selectedState, setSelectedState] = useState(() => selector(store.getState()));
+    
+    useEffect(() => {
+        const checkForUpdates = () => {
+            const newSelectedState = selector(store.getState());
+            if (!equalityFn(selectedState, newSelectedState)) {
+                setSelectedState(newSelectedState);
+            }
+        };
+        
+        const unsubscribe = store.subscribe(checkForUpdates);
+        checkForUpdates();
+        
+        return unsubscribe;
+    }, [store, selector, equalityFn, selectedState]);
+    
+    return selectedState;
+}
+
+function useDispatch() {
+    const store = useContext(ReactReduxContext);
+    return store.dispatch;
+}
+
+function shallowEqual(objA, objB) {
+    if (objA === objB) return true;
+    
+    if (!objA || !objB) return false;
+    
+    const keysA = Object.keys(objA);
+    const keysB = Object.keys(objB);
+    
+    if (keysA.length !== keysB.length) return false;
+    
+    for (let i = 0; i < keysA.length; i++) {
+        const key = keysA[i];
+        if (objA[key] !== objB[key]) return false;
+    }
+    
+    return true;
+}
+
+// Connected component HOC
+function connect(mapStateToProps, mapDispatchToProps) {
+    return function(WrappedComponent) {
+        return function ConnectedComponent(props) {
+            const store = useContext(ReactReduxContext);
+            const dispatch = useDispatch();
+            
+            const stateProps = mapStateToProps ? mapStateToProps(store.getState(), props) : {};
+            const dispatchProps = mapDispatchToProps 
+                ? bindActionCreators(mapDispatchToProps, dispatch)
+                : { dispatch };
+            
+            return <WrappedComponent {...props} {...stateProps} {...dispatchProps} />;
+        };
+    };
+}
+
+// Usage example
+// Reducer
+const counterReducer = (state = { count: 0 }, action) => {
+    switch (action.type) {
+        case 'INCREMENT':
+            return { count: state.count + 1 };
+        case 'DECREMENT':
+            return { count: state.count - 1 };
+        default:
+            return state;
+    }
+};
+
+// Action creators
+const increment = () => ({ type: 'INCREMENT' });
+const decrement = () => ({ type: 'DECREMENT' });
+
+// Async action creator
+const fetchUser = (id) => async (dispatch) => {
+    dispatch({ type: 'FETCH_USER_REQUEST' });
+    try {
+        const response = await fetch(`/api/users/${id}`);
+        const user = await response.json();
+        dispatch({ type: 'FETCH_USER_SUCCESS', payload: user });
+    } catch (error) {
+        dispatch({ type: 'FETCH_USER_FAILURE', payload: error.message });
+    }
+};
+
+// Store creation
+const store = createStore(
+    combineReducers({
+        counter: counterReducer,
+        user: userReducer
+    }),
+    applyMiddleware(thunkMiddleware, loggerMiddleware)
+);
+
+// Component usage
+function Counter() {
+    const count = useSelector(state => state.counter.count);
+    const dispatch = useDispatch();
+    
+    return (
+        <div>
+            <h1>Count: {count}</h1>
+            <button onClick={() => dispatch(increment())}>+</button>
+            <button onClick={() => dispatch(decrement())}>-</button>
+        </div>
+    );
+}
+
+// Connected component alternative
+class CounterClass extends React.Component {
+    render() {
+        const { count, increment, decrement } = this.props;
+        return (
+            <div>
+                <h1>Count: {count}</h1>
+                <button onClick={increment}>+</button>
+                <button onClick={decrement}>-</button>
+            </div>
+        );
+    }
+}
+
+const ConnectedCounter = connect(
+    state => ({ count: state.counter.count }),
+    { increment, decrement }
+)(CounterClass);
+
+// App setup
+function App() {
+    return (
+        <Provider store={store}>
+            <Counter />
+            <ConnectedCounter />
+        </Provider>
+    );
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="performance">
+            <h2>⚡ Performance Optimization</h2>
+            
+            <div class="question">
+                <h3>Q6: Implement React.memo, useMemo, and useCallback optimizations</h3>
+                <div class="answer">
+                    <pre><code>// React.memo implementation
+function memo(Component, areEqual = shallowEqual) {
+    return function MemoComponent(props) {
+        const ref = useRef();
+        
+        // Update ref with latest props
+        if (!ref.current || !areEqual(ref.current.props, props)) {
+            ref.current = {
+                props,
+                result: Component(props)
+            };
+        }
+        
+        return ref.current.result;
+    };
+}
+
+// Custom areEqual function
+function shallowEqual(objA, objB) {
+    if (objA === objB) return true;
+    
+    if (!objA || !objB) return false;
+    
+    const keysA = Object.keys(objA);
+    const keysB = Object.keys(objB);
+    
+    if (keysA.length !== keysB.length) return false;
+    
+    for (let i = 0; i < keysA.length; i++) {
+        const key = keysA[i];
+        if (objA[key] !== objB[key]) return false;
+    }
+    
+    return true;
+}
+
+// Advanced memo with custom comparison
+function deepMemo(Component, areEqual = deepEqual) {
+    return function DeepMemoComponent(props) {
+        const ref = useRef();
+        
+        if (!ref.current || !areEqual(ref.current.props, props)) {
+            ref.current = {
+                props,
+                result: Component(props)
+            };
+        }
+        
+        return ref.current.result;
+    };
+}
+
+function deepEqual(objA, objB) {
+    if (objA === objB) return true;
+    
+    if (typeof objA !== 'object' || objA === null || 
+        typeof objB !== 'object' || objB === null) {
+        return false;
+    }
+    
+    const keysA = Object.keys(objA);
+    const keysB = Object.keys(objB);
+    
+    if (keysA.length !== keysB.length) return false;
+    
+    for (let key of keysA) {
+        if (!keysB.includes(key) || !deepEqual(objA[key], objB[key])) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// useMemo implementation with dependency tracking
+function useMemo(factory, dependencies) {
+    const hook = useHook();
+    
+    if (!hook.memoizedState || !dependenciesEqual(hook.memoizedState.dependencies, dependencies)) {
+        hook.memoizedState = {
+            value: factory(),
+            dependencies
+        };
+    }
+    
+    return hook.memoizedState.value;
+}
+
+function dependenciesEqual(depsA, depsB) {
+    if (depsA === depsB) return true;
+    if (depsA == null || depsB == null) return false;
+    if (depsA.length !== depsB.length) return false;
+    
+    for (let i = 0; i < depsA.length; i++) {
+        if (Object.is(depsA[i], depsB[i])) continue;
+        return false;
+    }
+    
+    return true;
+}
+
+// useCallback implementation
+function useCallback(callback, dependencies) {
+    return useMemo(() => callback, dependencies);
+}
+
+// Virtual list implementation for performance
+function VirtualList({
+    items = [],
+    itemHeight = 50,
+    containerHeight = 400,
+    renderItem,
+    overscan = 5
+}) {
+    const [scrollTop, setScrollTop] = useState(0);
+    const containerRef = useRef();
+    
+    const visibleStart = Math.floor(scrollTop / itemHeight);
+    const visibleEnd = Math.min(
+        visibleStart + Math.ceil(containerHeight / itemHeight),
+        items.length - 1
+    );
+    
+    const startIndex = Math.max(0, visibleStart - overscan);
+    const endIndex = Math.min(items.length - 1, visibleEnd + overscan);
+    
+    const visibleItems = useMemo(() => {
+        return items.slice(startIndex, endIndex + 1).map((item, index) => ({
+            item,
+            index: startIndex + index
+        }));
+    }, [items, startIndex, endIndex]);
+    
+    const handleScroll = useCallback((e) => {
+        setScrollTop(e.target.scrollTop);
+    }, []);
+    
+    const totalHeight = items.length * itemHeight;
+    
+    return (
+        <div
+            ref={containerRef}
+            style={{
+                height: containerHeight,
+                overflow: 'auto'
+            }}
+            onScroll={handleScroll}
+        >
+            <div style={{ height: totalHeight, position: 'relative' }}>
+                {visibleItems.map(({ item, index }) => (
+                    <div
+                        key={index}
+                        style={{
+                            position: 'absolute',
+                            top: index * itemHeight,
+                            left: 0,
+                            right: 0,
+                            height: itemHeight
+                        }}
+                    >
+                        {renderItem(item, index)}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// Lazy loading component
+function LazyComponent({ loader, fallback = null }) {
+    const [Component, setComponent] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    
+    useEffect(() => {
+        let cancelled = false;
+        
+        loader()
+            .then(module => {
+                if (!cancelled) {
+                    setComponent(module.default || module);
+                    setLoading(false);
+                }
+            })
+            .catch(err => {
+                if (!cancelled) {
+                    setError(err);
+                    setLoading(false);
+                }
+            });
+        
+        return () => {
+            cancelled = true;
+        };
+    }, [loader]);
+    
+    if (loading) return fallback;
+    if (error) return <div>Error loading component</div>;
+    if (Component) return <Component />;
+    return null;
+}
+
+// Higher-order component for code splitting
+function lazy(loader) {
+    return LazyComponent({ loader });
+}
+
+// Performance monitoring HOC
+function withPerformanceMonitoring(WrappedComponent) {
+    return function PerformanceMonitoredComponent(props) {
+        const renderStartTime = useRef(performance.now());
+        const renderCount = useRef(0);
+        
+        useEffect(() => {
+            renderCount.current += 1;
+            const renderTime = performance.now() - renderStartTime.current;
+            
+            console.log(`Component ${WrappedComponent.name} render #${renderCount.current}: ${renderTime.toFixed(2)}ms`);
+            
+            if (renderTime > 16) { // More than one frame
+                console.warn(`Slow render detected for ${WrappedComponent.name}: ${renderTime.toFixed(2)}ms`);
+            }
+        });
+        
+        renderStartTime.current = performance.now();
+        
+        return <WrappedComponent {...props} />;
+    };
+}
+
+// Debounced search component
+function DebouncedSearch({ onSearch, delay = 300 }) {
+    const [query, setQuery] = useState('');
+    const debouncedQuery = useDebounce(query, delay);
+    
+    useEffect(() => {
+        if (debouncedQuery) {
+            onSearch(debouncedQuery);
+        }
+    }, [debouncedQuery, onSearch]);
+    
+    return (
+        <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search..."
+        />
+    );
+}
+
+// Infinite scroll with performance optimization
+function InfiniteScrollList({
+    fetchMore,
+    hasMore,
+    renderItem,
+    loadingComponent = <div>Loading...</div>
+}) {
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const observerRef = useRef();
+    const lastItemRef = useRef();
+    
+    const loadMore = useCallback(async () => {
+        if (loading || !hasMore) return;
+        
+        setLoading(true);
+        try {
+            const newItems = await fetchMore();
+            setItems(prev => [...prev, ...newItems]);
+        } finally {
+            setLoading(false);
+        }
+    }, [fetchMore, hasMore, loading]);
+    
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && hasMore && !loading) {
+                    loadMore();
+                }
+            },
+            { threshold: 0.1 }
+        );
+        
+        if (lastItemRef.current) {
+            observer.observe(lastItemRef.current);
+        }
+        
+        observerRef.current = observer;
+        
+        return () => {
+            if (observerRef.current) {
+                observerRef.current.disconnect();
+            }
+        };
+    }, [loadMore, hasMore, loading]);
+    
+    return (
+        <div>
+            {items.map((item, index) => (
+                <div key={index} ref={index === items.length - 1 ? lastItemRef : null}>
+                    {renderItem(item, index)}
+                </div>
+            ))}
+            {loading && loadingComponent}
+        </div>
+    );
+}
+
+// Usage examples
+const ExpensiveComponent = memo(function ExpensiveComponent({ data, onUpdate }) {
+    const processedData = useMemo(() => {
+        return data.map(item => ({
+            ...item,
+            processed: item.value * 2
+        }));
+    }, [data]);
+    
+    const handleClick = useCallback((id) => {
+        onUpdate(id);
+    }, [onUpdate]);
+    
+    return (
+        <div>
+            {processedData.map(item => (
+                <div key={item.id} onClick={() => handleClick(item.id)}>
+                    {item.processed}
+                </div>
+            ))}
+        </div>
+    );
+});
+
+const MonitoredComponent = withPerformanceMonitoring(ExpensiveComponent);
+
+function App() {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [data, setData] = useState([]);
+    
+    const handleSearch = useCallback((term) => {
+        // Search logic
+        console.log('Searching for:', term);
+    }, []);
+    
+    return (
+        <div>
+            <DebouncedSearch onSearch={handleSearch} />
+            <VirtualList
+                items={data}
+                itemHeight={60}
+                containerHeight={400}
+                renderItem={(item, index) => (
+                    <MonitoredComponent
+                        key={item.id}
+                        data={[item]}
+                        onUpdate={(id) => console.log('Update:', id)}
+                    />
+                )}
+            />
+        </div>
+    );
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="patterns">
+            <h2>🏗️ Design Patterns</h2>
+            
+            <div class="question">
+                <h3>Q7: Implement Compound Components and Render Props patterns</h3>
+                <div class="answer">
+                    <pre><code>// Compound Components Pattern
+const TabsContext = createContext();
+
+function Tabs({ children, defaultTab = 0, onTabChange }) {
+    const [activeTab, setActiveTab] = useState(defaultTab);
+    
+    const handleTabChange = useCallback((tabIndex) => {
+        setActiveTab(tabIndex);
+        onTabChange?.(tabIndex);
+    }, [onTabChange]);
+    
+    const contextValue = {
+        activeTab,
+        onTabChange: handleTabChange
+    };
+    
+    return (
+        <TabsContext.Provider value={contextValue}>
+            <div className="tabs">{children}</div>
+        </TabsContext.Provider>
+    );
+}
+
+Tabs.TabList = function TabList({ children }) {
+    return <div className="tab-list">{children}</div>;
+};
+
+Tabs.Tab = function Tab({ children, index }) {
+    const { activeTab, onTabChange } = useContext(TabsContext);
+    const isActive = activeTab === index;
+    
+    return (
+        <button
+            className={`tab ${isActive ? 'active' : ''}`}
+            onClick={() => onTabChange(index)}
+        >
+            {children}
+        </button>
+    );
+};
+
+Tabs.TabPanels = function TabPanels({ children }) {
+    return <div className="tab-panels">{children}</div>;
+};
+
+Tabs.TabPanel = function TabPanel({ children, index }) {
+    const { activeTab } = useContext(TabsContext);
+    
+    if (activeTab !== index) return null;
+    
+    return <div className="tab-panel">{children}</div>;
+};
+
+// Usage
+function App() {
+    return (
+        <Tabs defaultTab={0}>
+            <Tabs.TabList>
+                <Tabs.Tab index={0}>Tab 1</Tabs.Tab>
+                <Tabs.Tab index={1}>Tab 2</Tabs.Tab>
+                <Tabs.Tab index={2}>Tab 3</Tabs.Tab>
+            </Tabs.TabList>
+            <Tabs.TabPanels>
+                <Tabs.TabPanel index={0}>Content 1</Tabs.TabPanel>
+                <Tabs.TabPanel index={1}>Content 2</Tabs.TabPanel>
+                <Tabs.TabPanel index={2}>Content 3</Tabs.TabPanel>
+            </Tabs.TabPanels>
+        </Tabs>
+    );
+}
+
+// Render Props Pattern
+function MouseTracker({ render }) {
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            setPosition({
+                x: event.clientX,
+                y: event.clientY
+            });
+        };
+        
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => window.removeEventListener('mousemove', handleMouseMove);
+    }, []);
+    
+    return render(position);
+}
+
+// Usage
+function App() {
+    return (
+        <MouseTracker
+            render={({ x, y }) => (
+                <div>
+                    Mouse position: {x}, {y}
+                </div>
+            )}
+        />
+    );
+}
+
+// Alternative using children as function
+function MouseTrackerChildren({ children }) {
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            setPosition({
+                x: event.clientX,
+                y: event.clientY
+            });
+        };
+        
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => window.removeEventListener('mousemove', handleMouseMove);
+    }, []);
+    
+    return children(position);
+}
+
+// Usage
+function App() {
+    return (
+        <MouseTrackerChildren>
+            {({ x, y }) => (
+                <div>
+                    Mouse position: {x}, {y}
+                </div>
+            )}
+        </MouseTrackerChildren>
+    );
+}
+
+// Custom Hook alternative (modern approach)
+function useMouseTracker() {
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            setPosition({
+                x: event.clientX,
+                y: event.clientY
+            });
+        };
+        
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => window.removeEventListener('mousemove', handleMouseMove);
+    }, []);
+    
+    return position;
+}
+
+// Usage
+function App() {
+    const mousePosition = useMouseTracker();
+    
+    return (
+        <div>
+            Mouse position: {mousePosition.x}, {mousePosition.y}
+        </div>
+    );
+}
+
+// Provider Pattern with Context
+const ThemeContext = createContext();
+const UserContext = createContext();
+
+function ThemeProvider({ children, theme }) {
+    return (
+        <ThemeContext.Provider value={theme}>
+            {children}
+        </ThemeContext.Provider>
+    );
+}
+
+function UserProvider({ children }) {
+    const [user, setUser] = useState(null);
+    
+    const login = useCallback(async (credentials) => {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            body: JSON.stringify(credentials)
+        });
+        const userData = await response.json();
+        setUser(userData);
+    }, []);
+    
+    const logout = useCallback(() => {
+        setUser(null);
+    }, []);
+    
+    const value = {
+        user,
+        login,
+        logout
+    };
+    
+    return (
+        <UserContext.Provider value={value}>
+            {children}
+        </UserContext.Provider>
+    );
+}
+
+// Custom hooks for consuming context
+function useTheme() {
+    const theme = useContext(ThemeContext);
+    if (!theme) {
+        throw new Error('useTheme must be used within a ThemeProvider');
+    }
+    return theme;
+}
+
+function useUser() {
+    const context = useContext(UserContext);
+    if (!context) {
+        throw new Error('useUser must be used within a UserProvider');
+    }
+    return context;
+}
+
+// Higher-Order Component Pattern
+function withAuth(WrappedComponent) {
+    return function WithAuthComponent(props) {
+        const { user } = useUser();
+        
+        if (!user) {
+            return <div>Please log in to access this content</div>;
+        }
+        
+        return <WrappedComponent {...props} user={user} />;
+    };
+}
+
+// Usage
+const ProtectedComponent = withAuth(function Dashboard({ user }) {
+    return (
+        <div>
+            Welcome, {user.name}!
+        </div>
+    );
+});
+
+// Control Props Pattern
+function Toggle({ onToggle, disabled = false, initialOn = false }) {
+    const [on, setOn] = useState(initialOn);
+    
+    const isControlled = onToggle !== undefined;
+    const stateOn = isControlled ? onToggle : on;
+    
+    const toggle = useCallback(() => {
+        if (disabled) return;
+        
+        if (isControlled) {
+            onToggle(!stateOn);
+        } else {
+            setOn(!stateOn);
+        }
+    }, [disabled, isControlled, onToggle, stateOn]);
+    
+    return (
+        <button
+            onClick={toggle}
+            disabled={disabled}
+            aria-pressed={stateOn}
+        >
+            {stateOn ? 'ON' : 'OFF'}
+        </button>
+    );
+}
+
+// Usage
+function App() {
+    const [isOn, setIsOn] = useState(false);
+    
+    return (
+        <div>
+            <Toggle onToggle={setIsOn} />
+            <Toggle onToggle={setIsOn} disabled />
+            <Toggle initialOn={true} />
+        </div>
+    );
+}
+
+// State Reducer Pattern
+function toggleReducer(state, action) {
+    switch (action.type) {
+        case 'toggle':
+            return { on: !state.on };
+        case 'on':
+            return { on: true };
+        case 'off':
+            return { on: false };
+        default:
+            throw new Error(`Unhandled action type: ${action.type}`);
+    }
+}
+
+function useToggle(initialOn = false) {
+    const [{ on }, dispatch] = useReducer(toggleReducer, { on: initialOn });
+    
+    const toggle = useCallback(() => dispatch({ type: 'toggle' }), []);
+    const setOn = useCallback(() => dispatch({ type: 'on' }), []);
+    const setOff = useCallback(() => dispatch({ type: 'off' }), []);
+    
+    return { on, toggle, setOn, setOff };
+}
+
+// Flexible Compound Components with state reducer
+function Accordion({ children, defaultOpenIndexes = [], onToggle }) {
+    const [openIndexes, setOpenIndexes] = useState(defaultOpenIndexes);
+    
+    const handleToggle = useCallback((index) => {
+        const newIndexes = openIndexes.includes(index)
+            ? openIndexes.filter(i => i !== index)
+            : [...openIndexes, index];
+        
+        setOpenIndexes(newIndexes);
+        onToggle?.(newIndexes);
+    }, [openIndexes, onToggle]);
+    
+    const contextValue = {
+        openIndexes,
+        toggle: handleToggle
+    };
+    
+    return (
+        <AccordionContext.Provider value={contextValue}>
+            {children}
+        </AccordionContext.Provider>
+    );
+}
+
+const AccordionContext = createContext();
+
+Accordion.Item = function AccordionItem({ children, index }) {
+    const { openIndexes, toggle } = useContext(AccordionContext);
+    const isOpen = openIndexes.includes(index);
+    
+    return (
+        <div className="accordion-item">
+            {children({ isOpen, onToggle: () => toggle(index) })}
+        </div>
+    );
+};
+
+// Usage
+function App() {
+    return (
+        <Accordion>
+            <Accordion.Item index={0}>
+                {({ isOpen, onToggle }) => (
+                    <>
+                        <button onClick={onToggle}>
+                            {isOpen ? '▼' : '▶'} Section 1
+                        </button>
+                        {isOpen && <div>Content 1</div>}
+                    </>
+                )}
+            </Accordion.Item>
+            <Accordion.Item index={1}>
+                {({ isOpen, onToggle }) => (
+                    <>
+                        <button onClick={onToggle}>
+                            {isOpen ? '▼' : '▶'} Section 2
+                        </button>
+                        {isOpen && <div>Content 2</div>}
+                    </>
+                )}
+            </Accordion.Item>
+        </Accordion>
+    );
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="advanced">
+            <h2>🔬 Advanced Topics</h2>
+            
+            <div class="question">
+                <h3>Q8: Build a custom React renderer for different platforms</h3>
+                <div class="answer">
+                    <pre><code>// Custom React Renderer for Canvas
+class CanvasRenderer {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.componentInstances = new Map();
+        this.rootInstance = null;
+    }
+    
+    render(element, container) {
+        const prevInstance = this.rootInstance;
+        const nextInstance = this.createInstance(element);
+        
+        this.commitRoot(nextInstance, prevInstance);
+        this.rootInstance = nextInstance;
+    }
+    
+    createInstance(element) {
+        if (typeof element === 'string' || typeof element === 'number') {
+            return { type: 'text', props: { nodeValue: element } };
+        }
+        
+        const { type, props } = element;
+        
+        if (typeof type === 'function') {
+            const instance = {
+                type: 'component',
+                element,
+                props,
+                child: null,
+                context: {}
+            };
+            
+            this.componentInstances.set(instance, instance);
+            return instance;
+        }
+        
+        const instance = {
+            type: 'host',
+            elementType: type,
+            props,
+            children: []
+        };
+        
+        return instance;
+    }
+    
+    commitRoot(nextInstance, prevInstance) {
+        if (prevInstance) {
+            this.commitUpdate(nextInstance, prevInstance);
+        } else {
+            this.commitMount(nextInstance);
+        }
+    }
+    
+    commitMount(instance) {
+        if (instance.type === 'component') {
+            const element = instance.element.type;
+            const props = { ...instance.props, ...instance.context };
+            
+            const childElement = element(props);
+            const childInstance = this.createInstance(childElement);
+            instance.child = childInstance;
+            
+            this.commitMount(childInstance);
+        } else if (instance.type === 'host') {
+            this.createHostNode(instance);
+            
+            instance.children.forEach(child => {
+                this.commitMount(child);
+            });
+        }
+    }
+    
+    commitUpdate(nextInstance, prevInstance) {
+        if (nextInstance.type === 'component' && prevInstance.type === 'component') {
+            const element = nextInstance.element.type;
+            const props = { ...nextInstance.props, ...nextInstance.context };
+            
+            const childElement = element(props);
+            const childInstance = this.createInstance(childElement);
+            
+            nextInstance.child = childInstance;
+            
+            if (prevInstance.child) {
+                this.commitUpdate(childInstance, prevInstance.child);
+            } else {
+                this.commitMount(childInstance);
+            }
+        } else if (nextInstance.type === 'host' && prevInstance.type === 'host') {
+            this.updateHostNode(nextInstance, prevInstance);
+            
+            // Reconcile children
+            const nextChildren = nextInstance.children;
+            const prevChildren = prevInstance.children;
+            
+            this.reconcileChildren(nextChildren, prevChildren);
+        }
+    }
+    
+    reconcileChildren(nextChildren, prevChildren) {
+        const maxLength = Math.max(nextChildren.length, prevChildren.length);
+        
+        for (let i = 0; i < maxLength; i++) {
+            const nextChild = nextChildren[i];
+            const prevChild = prevChildren[i];
+            
+            if (nextChild && !prevChild) {
+                this.commitMount(nextChild);
+            } else if (!nextChild && prevChild) {
+                this.commitUnmount(prevChild);
+            } else if (nextChild && prevChild) {
+                this.commitUpdate(nextChild, prevChild);
+            }
+        }
+    }
+    
+    commitUnmount(instance) {
+        if (instance.type === 'component') {
+            if (instance.child) {
+                this.commitUnmount(instance.child);
+            }
+        } else if (instance.type === 'host') {
+            instance.children.forEach(child => {
+                this.commitUnmount(child);
+            });
+        }
+    }
+    
+    createHostNode(instance) {
+        const { elementType, props } = instance;
+        
+        switch (elementType) {
+            case 'rect':
+                instance.node = {
+                    type: 'rect',
+                    x: props.x || 0,
+                    y: props.y || 0,
+                    width: props.width || 100,
+                    height: props.height || 100,
+                    fill: props.fill || 'black'
+                };
+                break;
+                
+            case 'circle':
+                instance.node = {
+                    type: 'circle',
+                    cx: props.cx || 50,
+                    cy: props.cy || 50,
+                    r: props.r || 25,
+                    fill: props.fill || 'black'
+                };
+                break;
+                
+            case 'text':
+                instance.node = {
+                    type: 'text',
+                    x: props.x || 0,
+                    y: props.y || 0,
+                    text: props.children || '',
+                    fill: props.fill || 'black',
+                    font: props.font || '16px Arial'
+                };
+                break;
+        }
+        
+        this.drawNode(instance.node);
+    }
+    
+    updateHostNode(nextInstance, prevInstance) {
+        const nextProps = nextInstance.props;
+        const prevProps = prevInstance.props;
+        
+        // Update node properties
+        if (nextInstance.node) {
+            Object.assign(nextInstance.node, nextProps);
+            this.redraw();
+        }
+    }
+    
+    drawNode(node) {
+        this.ctx.save();
+        
+        switch (node.type) {
+            case 'rect':
+                this.ctx.fillStyle = node.fill;
+                this.ctx.fillRect(node.x, node.y, node.width, node.height);
+                break;
+                
+            case 'circle':
+                this.ctx.fillStyle = node.fill;
+                this.ctx.beginPath();
+                this.ctx.arc(node.cx, node.cy, node.r, 0, Math.PI * 2);
+                this.ctx.fill();
+                break;
+                
+            case 'text':
+                this.ctx.fillStyle = node.fill;
+                this.ctx.font = node.font;
+                this.ctx.fillText(node.text, node.x, node.y);
+                break;
+        }
+        
+        this.ctx.restore();
+    }
+    
+    redraw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        if (this.rootInstance) {
+            this.drawInstance(this.rootInstance);
+        }
+    }
+    
+    drawInstance(instance) {
+        if (instance.type === 'component') {
+            if (instance.child) {
+                this.drawInstance(instance.child);
+            }
+        } else if (instance.type === 'host') {
+            if (instance.node) {
+                this.drawNode(instance.node);
+            }
+            instance.children.forEach(child => {
+                this.drawInstance(child);
+            });
+        }
+    }
+}
+
+// React.createElement for custom renderer
+function createElement(type, props, ...children) {
+    return {
+        type,
+        props: {
+            ...props,
+            children: children.flat()
+        }
+    };
+}
+
+// Components for Canvas renderer
+function CanvasApp() {
+    const [count, setCount] = useState(0);
+    
+    return createElement('div', null,
+        createElement(Rect, { 
+            x: 50, 
+            y: 50, 
+            width: 100, 
+            height: 100, 
+            fill: count % 2 === 0 ? 'red' : 'blue' 
+        }),
+        createElement(Circle, { 
+            cx: 200, 
+            cy: 100, 
+            r: 30, 
+            fill: 'green' 
+        }),
+        createElement(Text, { 
+            x: 50, 
+            y: 200, 
+            text: `Count: ${count}`,
+            fill: 'black'
+        }),
+        createElement('button', { 
+            onClick: () => setCount(c => c + 1),
+            x: 50,
+            y: 250
+        }, 'Click me')
+    );
+}
+
+function Rect(props) {
+    return createElement('rect', props);
+}
+
+function Circle(props) {
+    return createElement('circle', props);
+}
+
+function Text(props) {
+    return createElement('text', props);
+}
+
+// Usage
+const canvas = document.getElementById('canvas');
+const renderer = new CanvasRenderer(canvas);
+
+// Simple state management
+let state = {};
+let listeners = [];
+
+function useState(initialValue) {
+    const key = Math.random().toString(36);
+    
+    if (!(key in state)) {
+        state[key] = initialValue;
+    }
+    
+    const setValue = (newValue) => {
+        state[key] = newValue;
+        listeners.forEach(listener => listener());
+    };
+    
+    return [state[key], setValue];
+}
+
+function subscribe(listener) {
+    listeners.push(listener);
+    return () => {
+        listeners = listeners.filter(l => l !== listener);
+    };
+}
+
+// Render loop
+function render() {
+    const element = CanvasApp();
+    renderer.render(element);
+}
+
+subscribe(render);
+render();
+
+// Console Renderer (for testing)
+class ConsoleRenderer {
+    render(element, container) {
+        console.log('Rendering:', element);
+        this.printElement(element, 0);
+    }
+    
+    printElement(element, indent) {
+        const spaces = '  '.repeat(indent);
+        
+        if (typeof element === 'string' || typeof element === 'number') {
+            console.log(spaces + element);
+        } else if (element && typeof element === 'object') {
+            console.log(spaces + `<${element.type}>`);
+            
+            if (element.props && element.props.children) {
+                element.props.children.forEach(child => {
+                    this.printElement(child, indent + 1);
+                });
+            }
+            
+            console.log(spaces + `</${element.type}>`);
+        }
+    }
+}
+
+// SVG Renderer
+class SVGRenderer {
+    constructor(container) {
+        this.container = container;
+        this.componentInstances = new Map();
+        this.rootInstance = null;
+    }
+    
+    render(element, container) {
+        const prevInstance = this.rootInstance;
+        const nextInstance = this.createInstance(element);
+        
+        this.commitRoot(nextInstance, prevInstance);
+        this.rootInstance = nextInstance;
+    }
+    
+    createInstance(element) {
+        if (typeof element === 'string' || typeof element === 'number') {
+            return { type: 'text', props: { nodeValue: element } };
+        }
+        
+        const { type, props } = element;
+        
+        if (typeof type === 'function') {
+            const instance = {
+                type: 'component',
+                element,
+                props,
+                child: null,
+                context: {}
+            };
+            
+            this.componentInstances.set(instance, instance);
+            return instance;
+        }
+        
+        const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+        
+        Object.keys(props).forEach(key => {
+            if (key !== 'children') {
+                node.setAttribute(key, props[key]);
+            }
+        });
+        
+        const instance = {
+            type: 'host',
+            element: node,
+            props,
+            children: []
+        };
+        
+        return instance;
+    }
+    
+    commitRoot(nextInstance, prevInstance) {
+        if (prevInstance) {
+            this.commitUpdate(nextInstance, prevInstance);
+        } else {
+            this.commitMount(nextInstance);
+        }
+    }
+    
+    commitMount(instance) {
+        if (instance.type === 'component') {
+            const element = instance.element.type;
+            const props = { ...instance.props, ...instance.context };
+            
+            const childElement = element(props);
+            const childInstance = this.createInstance(childElement);
+            instance.child = childInstance;
+            
+            this.commitMount(childInstance);
+        } else if (instance.type === 'host') {
+            this.container.appendChild(instance.element);
+            
+            instance.children.forEach(child => {
+                this.commitMount(child);
+                if (child.type === 'host') {
+                    instance.element.appendChild(child.element);
+                }
+            });
+        }
+    }
+    
+    commitUpdate(nextInstance, prevInstance) {
+        // Similar to Canvas renderer but for DOM manipulation
+        if (nextInstance.type === 'component' && prevInstance.type === 'component') {
+            const element = nextInstance.element.type;
+            const props = { ...nextInstance.props, ...nextInstance.context };
+            
+            const childElement = element(props);
+            const childInstance = this.createInstance(childElement);
+            
+            nextInstance.child = childInstance;
+            
+            if (prevInstance.child) {
+                this.commitUpdate(childInstance, prevInstance.child);
+            } else {
+                this.commitMount(childInstance);
+            }
+        }
+    }
+}
+
+// Usage
+const svgRenderer = new SVGRenderer(document.getElementById('svg-container'));
+
+function SVGApp() {
+    return createElement('svg', { width: 400, height: 300 },
+        createElement('circle', { cx: 50, cy: 50, r: 40, fill: 'red' }),
+        createElement('rect', { x: 150, y: 50, width: 100, height: 80, fill: 'blue' })
+    );
+}
+
+svgRenderer.render(SVGApp());</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

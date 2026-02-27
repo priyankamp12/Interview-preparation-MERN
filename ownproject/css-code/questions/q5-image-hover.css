@@ -1,0 +1,316 @@
+/* Question 5: Image Hover Effect Solution */
+
+.demo-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.demo-category {
+    margin-bottom: 3rem;
+}
+
+.demo-category h4 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 0.5rem;
+}
+
+.image-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Base image container styles */
+.image-container {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    background: white;
+}
+
+.image-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.image-container img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.image-info {
+    padding: 1rem;
+    background: white;
+}
+
+.image-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+}
+
+.image-info p {
+    margin: 0;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+/* Basic Zoom Effect */
+.basic-zoom img {
+    transition: transform 0.3s ease;
+    will-change: transform;
+}
+
+.basic-zoom:hover img {
+    transform: scale(1.1);
+}
+
+/* Zoom with Overlay */
+.zoom-overlay {
+    position: relative;
+}
+
+.zoom-overlay img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    will-change: transform, filter;
+}
+
+.zoom-overlay .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.zoom-overlay .overlay h3 {
+    color: white;
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.zoom-overlay .overlay p {
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    padding: 0 1rem;
+}
+
+.zoom-overlay:hover img {
+    transform: scale(1.1);
+    filter: brightness(0.7);
+}
+
+.zoom-overlay:hover .overlay {
+    opacity: 1;
+}
+
+/* Zoom + Rotate */
+.zoom-rotate img {
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    will-change: transform;
+}
+
+.zoom-rotate:hover img {
+    transform: scale(1.1) rotate(2deg);
+}
+
+/* Zoom + Brightness */
+.zoom-brightness img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    will-change: transform, filter;
+}
+
+.zoom-brightness:hover img {
+    transform: scale(1.05);
+    filter: brightness(1.2) contrast(1.1) saturate(1.1);
+}
+
+/* 3D Tilt Effect */
+.tilt-effect {
+    perspective: 1000px;
+}
+
+.tilt-effect img {
+    transition: transform 0.3s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.tilt-effect:hover img {
+    transform: scale(1.05) rotateY(5deg) rotateX(-5deg);
+}
+
+/* Slide + Zoom */
+.slide-zoom {
+    overflow: hidden;
+}
+
+.slide-zoom img {
+    transition: transform 0.4s ease;
+    will-change: transform;
+}
+
+.slide-zoom:hover img {
+    transform: scale(1.1) translateX(10px);
+}
+
+/* Zoom + Blur */
+.zoom-blur img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    will-change: transform, filter;
+}
+
+.zoom-blur:hover img {
+    transform: scale(1.05);
+    filter: blur(0) brightness(1.1);
+}
+
+.zoom-blur img {
+    filter: blur(0.5px);
+}
+
+/* Performance optimizations */
+.image-container {
+    contain: layout style paint;
+}
+
+.image-container img {
+    backface-visibility: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .image-container img {
+        transition: none !important;
+    }
+    
+    .image-container:hover img {
+        transform: none !important;
+        filter: none !important;
+    }
+    
+    .zoom-overlay .overlay {
+        transition: none !important;
+    }
+    
+    .image-container {
+        transform: none !important;
+    }
+}
+
+/* Focus states for keyboard accessibility */
+.image-container:focus-within {
+    outline: 3px solid #007bff;
+    outline-offset: 2px;
+}
+
+.image-container:focus-within img {
+    transform: scale(1.1);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .image-gallery {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .image-container img {
+        height: 180px;
+    }
+    
+    .demo-category {
+        margin-bottom: 2rem;
+    }
+}
+
+/* Loading animation for images */
+.image-container img {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Hover effect variations */
+.hover-lift img {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover img {
+    transform: scale(1.05) translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.hover-grayscale img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    filter: grayscale(100%);
+}
+
+.hover-grayscale:hover img {
+    transform: scale(1.05);
+    filter: grayscale(0%);
+}
+
+.hover-sepia img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.hover-sepia:hover img {
+    transform: scale(1.05);
+    filter: sepia(50%) contrast(1.2);
+}
+
+/* Advanced cubic-bezier timing functions */
+.image-container img {
+    transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.zoom-rotate img {
+    transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Debug mode (for development) */
+.debug .image-container {
+    border: 2px dashed #e74c3c;
+}
+
+.debug .image-container::before {
+    content: "Hover Zone";
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: #e74c3c;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    z-index: 10;
+}

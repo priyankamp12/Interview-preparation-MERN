@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 2: 3 Equal Columns - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q2-equal-columns.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 2️⃣ Create 3 Equal Columns Responsive Layout</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>Create 3 columns that:</p>
+                <ul>
+                    <li>Show 3 columns on desktop</li>
+                    <li>Stack vertically on mobile</li>
+                    <li>Maintain equal widths</li>
+                </ul>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li>Grid or Flexbox knowledge</li>
+                    <li>Media queries implementation</li>
+                    <li>Responsive thinking</li>
+                    <li>Cross-browser compatibility</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>display: grid</code> with <code>grid-template-columns</code> and <code>@media</code> queries</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            <div class="demo-container">
+                <!-- Solution Implementation -->
+                <div class="columns-container">
+                    <div class="column">
+                        <h3>Column 1</h3>
+                        <p>This is the first column. It will be displayed alongside the other two columns on desktop screens and stack on top of them on mobile devices.</p>
+                        <button>Learn More</button>
+                    </div>
+                    <div class="column">
+                        <h3>Column 2</h3>
+                        <p>This is the second column. All columns have equal width and will automatically adjust based on the screen size for optimal viewing experience.</p>
+                        <button>Learn More</button>
+                    </div>
+                    <div class="column">
+                        <h3>Column 3</h3>
+                        <p>This is the third column. The responsive design ensures that content is always readable and accessible regardless of the device being used.</p>
+                        <button>Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Method 1: CSS Grid (Recommended)</h3>
+            <pre><code>.columns-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);  /* 3 equal columns */
+    gap: 2rem;                             /* Space between columns */
+    padding: 2rem;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .columns-container {
+        grid-template-columns: 1fr;         /* Single column on mobile */
+        gap: 1rem;
+        padding: 1rem;
+    }
+}</code></pre>
+
+            <h3>Method 2: Flexbox Alternative</h3>
+            <pre><code>.columns-container {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.column {
+    flex: 1;                               /* Equal width */
+    min-width: 0;                          /* Prevent overflow */
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .columns-container {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>repeat(3, 1fr):</strong> Creates 3 columns with equal fractional units</li>
+                <li><strong>gap property:</strong> Modern way to add spacing between grid items</li>
+                <li><strong>Media queries:</strong> Apply different styles based on screen width</li>
+                <li><strong>flex: 1:</strong> Makes flex items grow equally to fill available space</li>
+            </ul>
+
+            <h3>Advanced Techniques:</h3>
+            <pre><code>/* Auto-fit with minimum width */
+.columns-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+/* Responsive typography */
+.column h3 {
+    font-size: clamp(1.2rem, 4vw, 1.5rem);
+}</code></pre>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Explain the difference between Grid (2D) and Flexbox (1D) layouts</li>
+                <li>Discuss mobile-first vs desktop-first approaches</li>
+                <li>Mention browser support for modern CSS features</li>
+                <li>Talk about accessibility considerations for responsive design</li>
+                <li>Explain why <code>min-width: 0</code> is important for flex items</li>
+            </ul>
+
+            <h3>Common Mistakes to Avoid:</h3>
+            <ul>
+                <li>Forgetting to add gap/padding between columns</li>
+                <li>Not testing on actual mobile devices</li>
+                <li>Using fixed pixels instead of relative units</li>
+                <li>Ignoring content overflow in narrow columns</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

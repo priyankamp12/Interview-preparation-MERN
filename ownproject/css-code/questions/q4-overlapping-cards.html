@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 4: Overlapping Cards with z-index - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q4-overlapping-cards.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 4️⃣ Overlapping Cards Using z-index</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>Create two boxes. One overlaps another properly using z-index.</p>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li>Stacking context understanding</li>
+                    <li>Position + z-index usage</li>
+                    <li>CSS specificity knowledge</li>
+                    <li>Browser compatibility awareness</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>position: relative/absolute</code> with <code>z-index</code> values</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            <div class="demo-container">
+                <!-- Solution Implementation -->
+                <div class="cards-container">
+                    <div class="card card-1">
+                        <h3>Card 1</h3>
+                        <p>This card has z-index: 1</p>
+                        <div class="z-index-info">z-index: 1</div>
+                    </div>
+                    <div class="card card-2">
+                        <h3>Card 2</h3>
+                        <p>This card has z-index: 2 and appears on top</p>
+                        <div class="z-index-info">z-index: 2</div>
+                    </div>
+                    <div class="card card-3">
+                        <h3>Card 3</h3>
+                        <p>This card has z-index: 3 and appears highest</p>
+                        <div class="z-index-info">z-index: 3</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h4>Interactive z-index Control</h4>
+                <p>Click on cards to bring them to front:</p>
+                <div class="interactive-cards">
+                    <div class="interactive-card" data-z-index="1" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <h4>Card A</h4>
+                        <p>Click to bring to front</p>
+                        <span class="z-display">z-index: 1</span>
+                    </div>
+                    <div class="interactive-card" data-z-index="2" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <h4>Card B</h4>
+                        <p>Click to bring to front</p>
+                        <span class="z-display">z-index: 2</span>
+                    </div>
+                    <div class="interactive-card" data-z-index="3" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <h4>Card C</h4>
+                        <p>Click to bring to front</p>
+                        <span class="z-display">z-index: 3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Basic Overlapping Cards</h3>
+            <pre><code>.cards-container {
+    position: relative;
+    height: 400px;
+    margin: 2rem 0;
+}
+
+.card {
+    position: absolute;
+    width: 300px;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.card-1 {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    top: 50px;
+    left: 50px;
+    z-index: 1;
+}
+
+.card-2 {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    top: 100px;
+    left: 150px;
+    z-index: 2;
+}
+
+.card-3 {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    top: 150px;
+    left: 250px;
+    z-index: 3;
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>position: absolute:</strong> Removes element from normal document flow</li>
+                <li><strong>z-index:</strong> Controls stacking order along the z-axis</li>
+                <li><strong>Stacking context:</strong> Created when element has position + z-index</li>
+                <li><strong>Higher z-index = appears on top</strong> of lower values</li>
+            </ul>
+
+            <h3>Stacking Context Rules:</h3>
+            <pre><code>/* Stacking order (bottom to top):
+1. Root element (html)
+2. Positioned elements with negative z-index
+3. Non-positioned elements
+4. Positioned elements with z-index: auto
+5. Positioned elements with positive z-index */</code></pre>
+
+            <h3>Advanced z-index Scenarios:</h3>
+            <pre><code>/* Nested stacking contexts */
+.parent {
+    position: relative;
+    z-index: 1;
+}
+
+.child {
+    position: relative;
+    z-index: 999; /* Still confined by parent's context */
+}
+
+/* Creating new stacking contexts */
+.stack-context {
+    position: relative;
+    z-index: 1;
+    opacity: 0.99; /* Also creates stacking context */
+    transform: translateZ(0); /* Another way to create context */
+}</code></pre>
+
+            <h3>Common z-index Values:</h3>
+            <pre><code>/* Common z-index scale */
+.z-dropdown    { z-index: 1000; }
+.z-sticky      { z-index: 1020; }
+.z-fixed       { z-index: 1030; }
+.z-modal-back  { z-index: 1040; }
+.z-modal       { z-index: 1050; }
+.z-popover     { z-index: 1060; }
+.z-tooltip     { z-index: 1070; }
+.z-toast       { z-index: 1080; }</code></pre>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Explain that z-index only works on positioned elements (relative, absolute, fixed, sticky)</li>
+                <li>Discuss stacking contexts and how they affect z-index behavior</li>
+                <li>Mention that z-index values can be negative</li>
+                <li>Talk about performance implications of complex stacking</li>
+                <li>Explain when to use high z-index values vs when to restructure HTML</li>
+            </ul>
+
+            <h3>Common Issues & Solutions:</h3>
+            <ul>
+                <li><strong>z-index not working:</strong> Check if element has position property</li>
+                <li><strong>Element stuck behind parent:</strong> Parent may have lower z-index</li>
+                <li><strong>Z-index wars:</strong> Use systematic approach with consistent values</li>
+                <li><strong>Mobile Safari issues:</strong> Use -webkit-transform: translateZ(0)</li>
+            </ul>
+
+            <h3>Best Practices:</h3>
+            <ul>
+                <li>Use consistent z-index scale across your application</li>
+                <li>Avoid arbitrary high numbers (use 1000, 2000, etc.)</li>
+                <li>Consider restructuring HTML before using high z-index</li>
+                <li>Document your z-index system for team collaboration</li>
+                <li>Test stacking across different browsers</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Interactive z-index control
+        let highestZIndex = 3;
+        
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('click', function() {
+                highestZIndex++;
+                this.style.zIndex = highestZIndex;
+                this.querySelector('.z-display').textContent = `z-index: ${highestZIndex}`;
+                
+                // Add visual feedback
+                this.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // Add hover effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.02) translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1) translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

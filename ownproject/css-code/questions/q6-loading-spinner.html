@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 6: CSS Loading Spinner - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q6-loading-spinner.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 6️⃣ Create Loading Spinner (Only CSS)</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>Create a circular loading spinner using only CSS.</p>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li><code>border</code> manipulation</li>
+                    <li><code>animation</code> implementation</li>
+                    <li><code>@keyframes</code> usage</li>
+                    <li>Creative CSS solutions</li>
+                    <li>Performance considerations</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>border</code>, <code>animation</code>, and <code>@keyframes</code></p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            
+            <!-- Basic Spinner -->
+            <div class="demo-category">
+                <h4>Basic Spinners</h4>
+                <div class="spinner-gallery">
+                    <div class="spinner-demo">
+                        <div class="spinner basic"></div>
+                        <p>Basic Border Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner dotted"></div>
+                        <p>Dotted Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner pulse"></div>
+                        <p>Pulse Spinner</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Spinners -->
+            <div class="demo-category">
+                <h4>Advanced Spinners</h4>
+                <div class="spinner-gallery">
+                    <div class="spinner-demo">
+                        <div class="spinner multi-color"></div>
+                        <p>Multi-Color Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner gear"></div>
+                        <p>Gear Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner bars"></div>
+                        <p>Bars Spinner</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creative Spinners -->
+            <div class="demo-category">
+                <h4>Creative Spinners</h4>
+                <div class="spinner-gallery">
+                    <div class="spinner-demo">
+                        <div class="spinner morphing"></div>
+                        <p>Morphing Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner orbital"></div>
+                        <p>Orbital Spinner</p>
+                    </div>
+                    <div class="spinner-demo">
+                        <div class="spinner wave"></div>
+                        <p>Wave Spinner</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="controls-section">
+                <h4>Interactive Controls</h4>
+                <div class="control-panel">
+                    <div class="control-group">
+                        <label for="speed-control">Animation Speed:</label>
+                        <input type="range" id="speed-control" min="0.5" max="3" step="0.1" value="1">
+                        <span id="speed-value">1s</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="size-control">Spinner Size:</label>
+                        <input type="range" id="size-control" min="20" max="80" step="5" value="40">
+                        <span id="size-value">40px</span>
+                    </div>
+                    <div class="control-group">
+                        <button id="toggle-animation">Pause Animation</button>
+                        <button id="reset-animation">Reset</button>
+                    </div>
+                </div>
+                <div class="custom-spinner-preview">
+                    <div class="spinner basic custom-spinner"></div>
+                    <p>Custom Preview</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Basic Circular Spinner</h3>
+            <pre><code>.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}</code></pre>
+
+            <h3>Dotted Spinner</h3>
+            <pre><code>.dotted {
+    border: 4px dotted #f3f3f3;
+    border-top-color: #e74c3c;
+    animation: spin 1.5s linear infinite;
+}</code></pre>
+
+            <h3>Pulse Spinner</h3>
+            <pre><code>.pulse {
+    border: 4px solid #3498db;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+    }
+}</code></pre>
+
+            <h3>Multi-Color Spinner</h3>
+            <pre><code>.multi-color {
+    background: conic-gradient(
+        from 0deg,
+        #ff6b6b,
+        #4ecdc4,
+        #45b7d1,
+        #96ceb4,
+        #ffeaa7,
+        #ff6b6b
+    );
+    animation: spin 2s linear infinite;
+    border: none;
+}</code></pre>
+
+            <h3>Gear Spinner</h3>
+            <pre><code>.gear {
+    border: none;
+    background: linear-gradient(45deg, #2c3e50 25%, transparent 25%),
+                linear-gradient(-45deg, #2c3e50 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2c3e50 75%),
+                linear-gradient(-45deg, transparent 75%, #2c3e50 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    animation: spin 1s linear infinite;
+}</code></pre>
+
+            <h3>Bars Spinner</h3>
+            <pre><code>.bars {
+    display: flex;
+    gap: 4px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: none;
+}
+
+.bars::before,
+.bars::after {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: #3498db;
+    animation: bars 1.2s ease-in-out infinite;
+}
+
+.bars::after {
+    animation-delay: 0.6s;
+}
+
+@keyframes bars {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.5); }
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>border-radius: 50%:</strong> Creates circular shape</li>
+                <li><strong>border-top:</strong> Creates the spinning indicator</li>
+                <li><strong>@keyframes:</strong> Defines animation steps</li>
+                <li><strong>animation: spin 1s linear infinite:</strong> Applies continuous rotation</li>
+                <li><strong>transform: rotate():</strong> Rotates element around center</li>
+            </ul>
+
+            <h3>Animation Properties Explained:</h3>
+            <pre><code>/* Animation shorthand */
+animation: name duration timing-function delay iteration-count direction fill-mode;
+
+/* Example breakdown */
+animation: spin 1s linear infinite;
+/* name: spin
+   duration: 1s
+   timing-function: linear (constant speed)
+   delay: 0s (default)
+   iteration-count: infinite (never stops)
+   direction: normal (default)
+   fill-mode: none (default) */</code></pre>
+
+            <h3>Advanced Techniques:</h3>
+            <pre><code>/* Morphing spinner */
+.morphing {
+    animation: morph 2s ease-in-out infinite;
+}
+
+@keyframes morph {
+    0%, 100% {
+        border-radius: 50%;
+        transform: rotate(0deg) scale(1);
+    }
+    25% {
+        border-radius: 0;
+        transform: rotate(90deg) scale(1.1);
+    }
+    50% {
+        border-radius: 50%;
+        transform: rotate(180deg) scale(1);
+    }
+    75% {
+        border-radius: 25%;
+        transform: rotate(270deg) scale(0.9);
+    }
+}
+
+/* Orbital spinner */
+.orbital {
+    position: relative;
+}
+
+.orbital::before,
+.orbital::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #3498db;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    margin-top: -5px;
+    margin-left: -5px;
+}
+
+.orbital::before {
+    animation: orbit-left 2s linear infinite;
+}
+
+.orbital::after {
+    animation: orbit-right 2s linear infinite;
+    animation-delay: 1s;
+}
+
+@keyframes orbit-left {
+    0% { transform: rotate(0deg) translateX(15px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(15px) rotate(-360deg); }
+}
+
+@keyframes orbit-right {
+    0% { transform: rotate(0deg) translateX(-15px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(-15px) rotate(-360deg); }
+}</code></pre>
+
+            <h3>Performance Best Practices:</h3>
+            <ul>
+                <li>Use <code>transform</code> and <code>opacity</code> for better performance</li>
+                <li>Avoid animating layout properties like <code>width</code>, <code>height</code>, <code>margin</code></li>
+                <li>Use <code>will-change: transform</code> for complex animations</li>
+                <li>Consider <code>prefers-reduced-motion</code> for accessibility</li>
+                <li>Use GPU acceleration with <code>transform: translateZ(0)</code></li>
+            </ul>
+
+            <h3>Accessibility Considerations:</h3>
+            <pre><code>/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+        border-top-color: #3498db; /* Static indicator */
+    }
+}
+
+/* Add ARIA labels for screen readers */
+.spinner {
+    role: "progressbar";
+    aria-label: "Loading...";
+}</code></pre>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Explain the difference between <code>transition</code> and <code>animation</code></li>
+                <li>Discuss when to use CSS animations vs JavaScript</li>
+                <li>Talk about browser support and vendor prefixes</li>
+                <li>Mention performance implications of different animation properties</li>
+                <li>Explain how to create complex animations using multiple keyframes</li>
+            </ul>
+
+            <h3>Common Issues & Solutions:</h3>
+            <ul>
+                <li><strong>Animation not smooth:</strong> Use <code>transform</code> instead of position changes</li>
+                <li><strong>High CPU usage:</strong> Optimize with <code>will-change</code> and GPU acceleration</li>
+                <li><strong>Mobile performance:</strong> Test on actual devices, reduce complexity</li>
+                <li><strong>Accessibility:</strong> Always respect motion preferences</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Interactive controls
+        const speedControl = document.getElementById('speed-control');
+        const sizeControl = document.getElementById('size-control');
+        const speedValue = document.getElementById('speed-value');
+        const sizeValue = document.getElementById('size-value');
+        const toggleBtn = document.getElementById('toggle-animation');
+        const resetBtn = document.getElementById('reset-animation');
+        const customSpinner = document.querySelector('.custom-spinner');
+
+        // Speed control
+        speedControl.addEventListener('input', (e) => {
+            const speed = e.target.value;
+            speedValue.textContent = speed + 's';
+            customSpinner.style.animationDuration = speed + 's';
+        });
+
+        // Size control
+        sizeControl.addEventListener('input', (e) => {
+            const size = e.target.value + 'px';
+            sizeValue.textContent = size;
+            customSpinner.style.width = size;
+            customSpinner.style.height = size;
+        });
+
+        // Toggle animation
+        let isPaused = false;
+        toggleBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            customSpinner.style.animationPlayState = isPaused ? 'paused' : 'running';
+            toggleBtn.textContent = isPaused ? 'Resume Animation' : 'Pause Animation';
+        });
+
+        // Reset animation
+        resetBtn.addEventListener('click', () => {
+            customSpinner.style.animation = 'none';
+            setTimeout(() => {
+                customSpinner.style.animation = '';
+            }, 10);
+        });
+    </script>
+</body>
+</html>

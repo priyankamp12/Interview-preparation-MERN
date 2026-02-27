@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 3: Sticky Navbar - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q3-sticky-navbar.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <!-- Solution Implementation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>🚀 Brand</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link">About</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#services" class="nav-link">Services</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#portfolio" class="nav-link">Portfolio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#contact" class="nav-link">Contact</a>
+                </li>
+            </ul>
+            <div class="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 3️⃣ Create a Sticky Navbar</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>Make a navbar that sticks to top when scrolling.</p>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li><code>position: sticky</code> understanding</li>
+                    <li><code>top: 0</code> implementation</li>
+                    <li>Understanding of scroll behavior</li>
+                    <li>Z-index management</li>
+                    <li>Responsive design</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>position: sticky</code>, <code>top: 0</code>, and proper <code>z-index</code></p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            <p class="scroll-instruction">📜 Scroll down to see the navbar stick to the top!</p>
+            <div class="demo-content">
+                <!-- Demo content to enable scrolling -->
+                <section id="home" class="content-section">
+                    <h2>Home Section</h2>
+                    <p>This is the home section. Scroll down to see the sticky navbar in action!</p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                </section>
+
+                <section id="about" class="content-section">
+                    <h2>About Section</h2>
+                    <p>Learn more about our company and what we do.</p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+                    <p>Nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                </section>
+
+                <section id="services" class="content-section">
+                    <h2>Services Section</h2>
+                    <p>Discover our wide range of services tailored to your needs.</p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p>
+                </section>
+
+                <section id="portfolio" class="content-section">
+                    <h2>Portfolio Section</h2>
+                    <p>Check out our amazing portfolio of work.</p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                </section>
+
+                <section id="contact" class="content-section">
+                    <h2>Contact Section</h2>
+                    <p>Get in touch with us today!</p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+                    <p>Nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                </section>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Basic Sticky Navbar</h3>
+            <pre><code>.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}</code></pre>
+
+            <h3>Complete Implementation</h3>
+            <pre><code>.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 1rem 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #ffd700;
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>position: sticky:</strong> Element is positioned based on user's scroll position</li>
+                <li><strong>top: 0:</strong> Specifies the distance from the top when sticking</li>
+                <li><strong>z-index:</strong> Ensures navbar stays above other content</li>
+                <li><strong>transition:</strong> Smooth animations for better UX</li>
+            </ul>
+
+            <h3>Advanced Features:</h3>
+            <pre><code>/* Scroll-based styling */
+.navbar.scrolled {
+    background: rgba(102, 126, 234, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 0;
+}
+
+/* Active link highlighting */
+.nav-link.active {
+    color: #ffd700;
+    border-bottom: 2px solid #ffd700;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .nav-menu {
+        position: fixed;
+        left: -100%;
+        top: 70px;
+        flex-direction: column;
+        background: rgba(102, 126, 234, 0.95);
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+    }
+    
+    .nav-menu.active {
+        left: 0;
+    }
+}</code></pre>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Explain the difference between <code>position: sticky</code> and <code>position: fixed</code></li>
+                <li>Discuss browser compatibility (sticky works in all modern browsers)</li>
+                <li>Mention performance considerations and GPU acceleration</li>
+                <li>Talk about accessibility implications for sticky headers</li>
+                <li>Explain when to use sticky vs fixed positioning</li>
+            </ul>
+
+            <h3>Common Issues & Solutions:</h3>
+            <ul>
+                <li><strong>Parent element height:</strong> Sticky needs a parent with defined height</li>
+                <li><strong>Z-index conflicts:</strong> Use high z-index values (1000+)</li>
+                <li><strong>Mobile performance:</strong> Use <code>will-change: transform</code> for better performance</li>
+                <li><strong>Content overlap:</strong> Add padding-top to body equal to navbar height</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Add scroll effect to navbar
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+
+        navToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+
+        // Active link highlighting
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').slice(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

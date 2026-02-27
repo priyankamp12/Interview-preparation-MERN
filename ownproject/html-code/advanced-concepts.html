@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced HTML Concepts - 4+ Years Experience</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🔥 Advanced HTML Concepts</h1>
+        <p>Deep dive into modern HTML features</p>
+    </header>
+
+    <nav class="question-nav">
+        <a href="#web-components">Web Components</a>
+        <a href="#performance">Performance</a>
+        <a href="#security">Security</a>
+        <a href="#apis">HTML APIs</a>
+    </nav>
+
+    <main>
+        <section id="web-components">
+            <h2>🧩 Web Components</h2>
+            
+            <div class="question">
+                <h3>Q1: Explain Shadow DOM and its benefits</h3>
+                <div class="answer">
+                    <p>Shadow DOM provides encapsulation for custom elements:</p>
+                    <pre><code>class MyComponent extends HTMLElement {
+    constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.innerHTML = `
+            &lt;style&gt;
+                :host { display: block; border: 1px solid #ccc; }
+                .content { padding: 1rem; }
+            &lt;/style&gt;
+            &lt;div class="content"&gt;
+                &lt;slot&gt;Default content&lt;/slot&gt;
+            &lt;/div&gt;
+        `;
+    }
+}
+
+customElements.define('my-component', MyComponent);</code></pre>
+                    <p><strong>Benefits:</strong> Style encapsulation, DOM isolation, reusability</p>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q2: Template elements and slots</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- Template definition --&gt;
+&lt;template id="card-template"&gt;
+    &lt;style&gt;
+        .card { 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            padding: 1rem; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card-header { 
+            font-weight: bold; 
+            color: #2c3e50; 
+        }
+    &lt;/style&gt;
+    &lt;div class="card"&gt;
+        &lt;div class="card-header"&gt;
+            &lt;slot name="header"&gt;Default Title&lt;/slot&gt;
+        &lt;/div&gt;
+        &lt;div class="card-body"&gt;
+            &lt;slot&gt;Default content&lt;/slot&gt;
+        &lt;/div&gt;
+        &lt;div class="card-footer"&gt;
+            &lt;slot name="footer"&gt;&lt;/slot&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;!-- Usage --&gt;
+&lt;my-card&gt;
+    &lt;span slot="header"&gt;Custom Title&lt;/span&gt;
+    &lt;p&gt;Custom content here&lt;/p&gt;
+    &lt;button slot="footer"&gt;Action&lt;/button&gt;
+&lt;/my-card&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="performance">
+            <h2>⚡ Performance Optimization</h2>
+            
+            <div class="question">
+                <h3>Q3: Critical rendering path optimization</h3>
+                <div class="answer">
+                    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    
+    &lt;!-- Critical CSS inline --&gt;
+    &lt;style&gt;
+        body { font-family: Arial, sans-serif; margin: 0; }
+        .hero { height: 100vh; display: flex; align-items: center; }
+    &lt;/style&gt;
+    
+    &lt;!-- Preload critical resources --&gt;
+    &lt;link rel="preload" href="hero-font.woff2" as="font" crossorigin&gt;
+    &lt;link rel="preload" href="hero-image.jpg" as="image"&gt;
+    
+    &lt;!-- Non-blocking CSS --&gt;
+    &lt;link rel="preload" href="styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'"&gt;
+    &lt;noscript&gt;&lt;link rel="stylesheet" href="styles.css"&gt;&lt;/noscript&gt;
+    
+    &lt;!-- DNS prefetch for external domains --&gt;
+    &lt;link rel="dns-prefetch" href="//cdn.example.com"&gt;
+    &lt;link rel="preconnect" href="//api.example.com"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;!-- Above the fold content --&gt;
+    &lt;section class="hero"&gt;
+        &lt;h1&gt;Welcome&lt;/h1&gt;
+    &lt;/section&gt;
+    
+    &lt;!-- Lazy load below the fold --&gt;
+    &lt;img loading="lazy" src="content-image.jpg" alt="Content"&gt;
+    
+    &lt;!-- Defer JavaScript --&gt;
+    &lt;script defer src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q4: Resource hints and loading strategies</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- Preload: High priority resources --&gt;
+&lt;link rel="preload" href="critical.css" as="style"&gt;
+&lt;link rel="preload" href="webfont.woff2" as="font" crossorigin&gt;
+&lt;link rel="preload" href="hero-image.jpg" as="image"&gt;
+
+&lt;!-- Prefetch: Likely future navigation --&gt;
+&lt;link rel="prefetch" href="next-page.html"&gt;
+&lt;link rel="prefetch" href="user-profile.json"&gt;
+
+&lt;!-- Preconnect: Establish early connections --&gt;
+&lt;link rel="preconnect" href="https://api.example.com"&gt;
+&lt;link rel="preconnect" href="https://cdn.example.com"&gt;
+
+&lt;!-- DNS prefetch: Resolve DNS early --&gt;
+&lt;link rel="dns-prefetch" href="//analytics.example.com"&gt;
+&lt;link rel="dns-prefetch" href="//fonts.googleapis.com"&gt;
+
+&lt;!-- Modulepreload: ES6 modules --&gt;
+&lt;link rel="modulepreload" href="app-module.js"&gt;
+
+&lt;!-- Lazy loading with Intersection Observer --&gt;
+&lt;img data-src="image.jpg" class="lazy" alt="Description"&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="security">
+            <h2>🔒 Security Best Practices</h2>
+            
+            <div class="question">
+                <h3>Q5: Content Security Policy (CSP)</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- CSP Header or Meta Tag --&gt;
+&lt;meta http-equiv="Content-Security-Policy" 
+      content="default-src 'self';
+              script-src 'self' 'unsafe-inline' https://trusted.cdn.com;
+              style-src 'self' 'unsafe-inline';
+              img-src 'self' data: https:;
+              font-src 'self' https://fonts.googleapis.com;
+              connect-src 'self' https://api.example.com;
+              frame-ancestors 'none';
+              base-uri 'self';
+              form-action 'self';"&gt;
+
+&lt;!-- Subresource Integrity (SRI) --&gt;
+&lt;script src="https://trusted.cdn.com/library.js" 
+        integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1U/P7VV6pV0Q1Vk="&gt;
+&lt;/script&gt;
+
+&lt;!-- Secure iframe --&gt;
+&lt;iframe src="https://trusted.com/content" 
+        sandbox="allow-scripts allow-same-origin"
+        loading="lazy"&gt;
+&lt;/iframe&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q6: Secure form handling</h3>
+                <div class="answer">
+                    <pre><code>&lt;form action="/submit" method="POST" enctype="multipart/form-data"&gt;
+    &lt;!-- CSRF protection --&gt;
+    &lt;input type="hidden" name="csrf_token" value="random-token"&gt;
+    
+    &lt;!-- Secure file upload --&gt;
+    &lt;input type="file" 
+           name="upload" 
+           accept=".jpg,.png,.pdf" 
+           required
+           aria-describedby="file-help"&gt;
+    &lt;small id="file-help"&gt;Max size: 5MB. Allowed: JPG, PNG, PDF&lt;/small&gt;
+    
+    &lt;!-- Input validation --&gt;
+    &lt;input type="email" 
+           name="email" 
+           required 
+           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+           title="Please enter a valid email address"&gt;
+    
+    &lt;!-- Autocomplete control --&gt;
+    &lt;input type="password" 
+           name="password" 
+           autocomplete="new-password"
+           minlength="8"
+           required&gt;
+    
+    &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="apis">
+            <h2>🚀 Modern HTML APIs</h2>
+            
+            <div class="question">
+                <h3>Q7: Web Workers and Service Workers</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- Main thread --&gt;
+&lt;script&gt;
+// Web Worker for heavy computation
+const worker = new Worker('compute-worker.js');
+
+worker.postMessage({ data: largeDataSet });
+worker.onmessage = function(e) {
+    console.log('Result:', e.data.result);
+};
+
+// Service Worker for offline functionality
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(registration =&gt; {
+            console.log('SW registered:', registration);
+        })
+        .catch(error =&gt; {
+            console.log('SW registration failed:', error);
+        });
+}
+&lt;/script&gt;
+
+&lt;!-- Service Worker (sw.js) --&gt;
+&lt;script&gt;
+self.addEventListener('install', event =&gt; {
+    event.waitUntil(
+        caches.open('v1').then(cache =&gt; {
+            return cache.addAll([
+                '/',
+                '/styles.css',
+                '/app.js',
+                '/offline.html'
+            ]);
+        })
+    );
+});
+
+self.addEventListener('fetch', event =&gt; {
+    event.respondWith(
+        caches.match(event.request)
+            .then(response =&gt; {
+                return response || fetch(event.request);
+            })
+    );
+});
+&lt;/script&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q8: Modern input types and validation</h3>
+                <div class="answer">
+                    <pre><code>&lt;form id="modern-form"&gt;
+    &lt;!-- Date and time inputs --&gt;
+    &lt;input type="date" name="birthdate" max="2005-12-31"&gt;
+    &lt;input type="time" name="appointment" min="09:00" max="17:00"&gt;
+    &lt;input type="datetime-local" name="event"&gt;
+    
+    &lt;!-- Numeric inputs --&gt;
+    &lt;input type="number" name="quantity" 
+           min="1" max="100" step="1" value="1"&gt;
+    &lt;input type="range" name="rating" 
+           min="1" max="5" value="3" list="rating-marks"&gt;
+    &lt;datalist id="rating-marks"&gt;
+        &lt;option value="1" label="Poor"&gt;
+        &lt;option value="2" label="Fair"&gt;
+        &lt;option value="3" label="Good"&gt;
+        &lt;option value="4" label="Very Good"&gt;
+        &lt;option value="5" label="Excellent"&gt;
+    &lt;/datalist&gt;
+    
+    &lt;!-- Color picker --&gt;
+    &lt;input type="color" name="theme" value="#3498db"&gt;
+    
+    &lt;!-- Search input --&gt;
+    &lt;input type="search" name="query" 
+           placeholder="Search..." 
+           autocomplete="off"
+           aria-label="Search"&gt;
+    
+    &lt;!-- URL and email --&gt;
+    &lt;input type="url" name="website" placeholder="https://example.com"&gt;
+    &lt;input type="email" name="contact" multiple placeholder="email@example.com"&gt;
+    
+    &lt;!-- Telephone with pattern --&gt;
+    &lt;input type="tel" name="phone" 
+           pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+           placeholder="123-456-7890"&gt;
+    
+    &lt;!-- File upload with preview --&gt;
+    &lt;input type="file" name="avatar" 
+           accept="image/*" 
+           capture="environment"
+           aria-label="Upload avatar"&gt;
+    &lt;div id="preview"&gt;&lt;/div&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q9: Intersection Observer API</h3>
+                <div class="answer">
+                    <pre><code>&lt;!-- HTML Structure --&gt;
+&lt;div class="lazy-container"&gt;
+    &lt;img data-src="image1.jpg" class="lazy" alt="Image 1"&gt;
+    &lt;img data-src="image2.jpg" class="lazy" alt="Image 2"&gt;
+    &lt;img data-src="image3.jpg" class="lazy" alt="Image 3"&gt;
+&lt;/div&gt;
+
+&lt;div class="scroll-indicator"&gt;
+    &lt;div class="progress"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// Lazy loading images
+const lazyImages = document.querySelectorAll('.lazy');
+const imageObserver = new IntersectionObserver((entries, observer) =&gt; {
+    entries.forEach(entry =&gt; {
+        if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.dataset.src;
+            img.classList.remove('lazy');
+            observer.unobserve(img);
+        }
+    });
+});
+
+lazyImages.forEach(img =&gt; imageObserver.observe(img));
+
+// Scroll progress indicator
+const progressBar = document.querySelector('.progress');
+const progressObserver = new IntersectionObserver((entries) =&gt; {
+    entries.forEach(entry =&gt; {
+        const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+        progressBar.style.width = scrollPercent + '%';
+    });
+}, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
+
+progressObserver.observe(document.documentElement);
+&lt;/script&gt;</code></pre>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>Q10: Web Storage and IndexedDB</h3>
+                <div class="answer">
+                    <pre><code>&lt;script&gt;
+// Local Storage (5-10MB)
+localStorage.setItem('userPreferences', JSON.stringify({
+    theme: 'dark',
+    language: 'en',
+    notifications: true
+}));
+
+const preferences = JSON.parse(localStorage.getItem('userPreferences'));
+
+// Session Storage (tab-specific)
+sessionStorage.setItem('currentPage', 'dashboard');
+const currentPage = sessionStorage.getItem('currentPage');
+
+// IndexedDB (larger storage, async)
+const request = indexedDB.open('MyDatabase', 1);
+
+request.onupgradeneeded = (event) =&gt; {
+    const db = event.target.result;
+    const objectStore = db.createObjectStore('users', { keyPath: 'id' });
+    objectStore.createIndex('email', 'email', { unique: true });
+};
+
+request.onsuccess = (event) =&gt; {
+    const db = event.target.result;
+    
+    // Add data
+    const transaction = db.transaction(['users'], 'readwrite');
+    const store = transaction.objectStore('users');
+    
+    store.add({
+        id: 1,
+        name: 'John Doe',
+        email: 'john@example.com',
+        profile: new Blob([JSON.stringify({age: 30, city: 'NYC'})], {type: 'application/json'})
+    });
+    
+    // Query data
+    const getRequest = store.get(1);
+    getRequest.onsuccess = () =&gt; {
+        console.log('User:', getRequest.result);
+    };
+};
+
+// Cache API for offline support
+caches.open('my-cache').then(cache =&gt; {
+    cache.add('/app.js');
+    cache.match('/app.js').then(response =&gt; {
+        if (response) {
+            // Serve from cache
+            return response;
+        } else {
+            // Fetch from network
+            return fetch('/app.js');
+        }
+    });
+});
+&lt;/script&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

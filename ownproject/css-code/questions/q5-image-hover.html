@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question 5: Image Hover Effect - CSS Interview Practice</title>
+    <link rel="stylesheet" href="q5-image-hover.css">
+    <link rel="stylesheet" href="../common.css">
+</head>
+<body>
+    <div class="question-header">
+        <a href="../index.html" class="back-link">← Back to Questions</a>
+        <h1>🧩 5️⃣ Create Image Hover Effect</h1>
+    </div>
+
+    <div class="question-container">
+        <div class="question-info">
+            <div class="question-statement">
+                <h2>📝 Question:</h2>
+                <p>When hovering on image:</p>
+                <ul>
+                    <li>Slight zoom effect</li>
+                    <li>Smooth transition</li>
+                </ul>
+            </div>
+
+            <div class="interviewer-checks">
+                <h2>🎯 What interviewer checks:</h2>
+                <ul>
+                    <li><code>transform: scale()</code> usage</li>
+                    <li><code>transition</code> implementation</li>
+                    <li>Performance awareness</li>
+                    <li>Cross-browser compatibility</li>
+                    <li>Accessibility considerations</li>
+                </ul>
+            </div>
+
+            <div class="hint">
+                <h2>💡 Hint:</h2>
+                <p>Use <code>transform: scale()</code> with <code>transition</code> for smooth effects</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Live Demo:</h3>
+            
+            <!-- Basic Zoom Effect -->
+            <div class="demo-category">
+                <h4>Basic Zoom Effect</h4>
+                <div class="image-gallery">
+                    <div class="image-container basic-zoom">
+                        <img src="https://picsum.photos/seed/nature1/300/200.jpg" alt="Nature landscape">
+                        <div class="image-info">
+                            <h3>Basic Zoom</h3>
+                            <p>Simple scale transform on hover</p>
+                        </div>
+                    </div>
+                    <div class="image-container basic-zoom">
+                        <img src="https://picsum.photos/seed/city1/300/200.jpg" alt="City skyline">
+                        <div class="image-info">
+                            <h3>Smooth Transition</h3>
+                            <p>0.3s ease transition</p>
+                        </div>
+                    </div>
+                    <div class="image-container basic-zoom">
+                        <img src="https://picsum.photos/seed/abstract1/300/200.jpg" alt="Abstract art">
+                        <div class="image-info">
+                            <h3>Performance</h3>
+                            <p>GPU-accelerated transform</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Hover Effects -->
+            <div class="demo-category">
+                <h4>Advanced Hover Effects</h4>
+                <div class="image-gallery">
+                    <div class="image-container zoom-overlay">
+                        <img src="https://picsum.photos/seed/portrait1/300/200.jpg" alt="Portrait">
+                        <div class="overlay">
+                            <h3>Overlay Effect</h3>
+                            <p>Zoom with color overlay</p>
+                        </div>
+                    </div>
+                    <div class="image-container zoom-rotate">
+                        <img src="https://picsum.photos/seed/tech1/300/200.jpg" alt="Technology">
+                        <div class="image-info">
+                            <h3>Zoom + Rotate</h3>
+                            <p>Multiple transforms</p>
+                        </div>
+                    </div>
+                    <div class="image-container zoom-brightness">
+                        <img src="https://picsum.photos/seed/nature2/300/200.jpg" alt="Nature">
+                        <div class="image-info">
+                            <h3>Zoom + Brightness</h3>
+                            <p>Filter effects</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creative Effects -->
+            <div class="demo-category">
+                <h4>Creative Effects</h4>
+                <div class="image-gallery">
+                    <div class="image-container tilt-effect">
+                        <img src="https://picsum.photos/seed/creative1/300/200.jpg" alt="Creative">
+                        <div class="image-info">
+                            <h3>3D Tilt</h3>
+                            <p>Perspective transform</p>
+                        </div>
+                    </div>
+                    <div class="image-container slide-zoom">
+                        <img src="https://picsum.photos/seed/creative2/300/200.jpg" alt="Creative">
+                        <div class="image-info">
+                            <h3>Slide + Zoom</h3>
+                            <p>Combined animations</p>
+                        </div>
+                    </div>
+                    <div class="image-container zoom-blur">
+                        <img src="https://picsum.photos/seed/creative3/300/200.jpg" alt="Creative">
+                        <div class="image-info">
+                            <h3>Zoom + Blur</h3>
+                            <p>Advanced filters</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="solution">
+            <h2>🔧 Solution & Explanation:</h2>
+            
+            <h3>Basic Zoom Effect</h3>
+            <pre><code>.image-container {
+    overflow: hidden;        /* Hide overflow */
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.image-container img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.3s ease;
+    will-change: transform; /* Performance optimization */
+}
+
+.image-container:hover img {
+    transform: scale(1.1);  /* 10% zoom on hover */
+}</code></pre>
+
+            <h3>Advanced Zoom with Overlay</h3>
+            <pre><code>.zoom-overlay {
+    position: relative;
+    overflow: hidden;
+}
+
+.zoom-overlay img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.zoom-overlay .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.zoom-overlay:hover img {
+    transform: scale(1.1);
+    filter: brightness(0.7);
+}
+
+.zoom-overlay:hover .overlay {
+    opacity: 1;
+}</code></pre>
+
+            <h3>Multiple Transform Effects</h3>
+            <pre><code>.zoom-rotate img {
+    transition: transform 0.4s ease;
+}
+
+.zoom-rotate:hover img {
+    transform: scale(1.1) rotate(2deg);
+}
+
+.zoom-brightness img {
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.zoom-brightness:hover img {
+    transform: scale(1.05);
+    filter: brightness(1.2) contrast(1.1);
+}</code></pre>
+
+            <h3>3D Perspective Effects</h3>
+            <pre><code>.tilt-effect {
+    perspective: 1000px;
+    transition: transform 0.3s ease;
+}
+
+.tilt-effect img {
+    transition: transform 0.3s ease;
+    transform-style: preserve-3d;
+}
+
+.tilt-effect:hover img {
+    transform: scale(1.05) rotateY(5deg) rotateX(-5deg);
+}</code></pre>
+
+            <h3>Key Concepts:</h3>
+            <ul>
+                <li><strong>transform: scale():</strong> Scales element without affecting layout</li>
+                <li><strong>transition:</strong> Creates smooth animations between states</li>
+                <li><strong>overflow: hidden:</strong> Prevents scaled content from breaking layout</li>
+                <li><strong>will-change:</strong> Hints browser for performance optimization</li>
+                <li><strong>GPU acceleration:</strong> Transform properties use GPU for better performance</li>
+            </ul>
+
+            <h3>Performance Best Practices:</h3>
+            <pre><code>/* Good: GPU-accelerated properties */
+transform: scale(1.1);
+opacity: 0.8;
+filter: brightness(1.2);
+
+/* Avoid: Layout-triggering properties */
+width: 110%;
+height: 110%;
+margin: -5%;
+padding: 5%;
+
+/* Performance optimizations */
+.image-container {
+    contain: layout style paint;  /* CSS containment */
+    backface-visibility: hidden;   /* Prevent flicker */
+}</code></pre>
+
+            <h3>Accessibility Considerations:</h3>
+            <pre><code>/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .image-container img {
+        transition: none;
+    }
+    
+    .image-container:hover img {
+        transform: none;
+    }
+}
+
+/* Provide focus states for keyboard users */
+.image-container:focus-within img {
+    transform: scale(1.1);
+    outline: 2px solid #007bff;
+}</code></pre>
+
+            <h3>Interview Tips:</h3>
+            <ul>
+                <li>Explain why transform is better than changing width/height for performance</li>
+                <li>Discuss GPU acceleration and which properties trigger it</li>
+                <li>Mention accessibility and prefers-reduced-motion media query</li>
+                <li>Talk about browser compatibility and vendor prefixes</li>
+                <li>Explain the difference between transition and animation</li>
+            </ul>
+
+            <h3>Common Issues & Solutions:</h3>
+            <ul>
+                <li><strong>Blurry images:</strong> Use <code>transform: translateZ(0)</code> or <code>backface-visibility: hidden</code></li>
+                <li><strong>Janky animations:</strong> Avoid animating layout properties (width, height, margin)</li>
+                <li><strong>Mobile performance:</strong> Use <code>will-change</code> sparingly and test on actual devices</li>
+                <li><strong>Accessibility:</strong> Always respect motion preferences</li>
+            </ul>
+
+            <h3>Creative Combinations:</h3>
+            <pre><code>/* Ultimate hover effect */
+.ultimate-hover img {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.ultimate-hover:hover img {
+    transform: scale(1.1) rotate(1deg);
+    filter: brightness(1.1) contrast(1.1) saturate(1.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}</code></pre>
+        </div>
+    </div>
+</body>
+</html>
